@@ -1,0 +1,17 @@
+{
+  "name": "getlifted",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "python -m pytest -c api/pyproject.toml api/tests && npm --prefix web test",
+    "lint": "python -m compileall -q api/app api/tests db && npm --prefix web run lint",
+    "typecheck": "npm --prefix web run typecheck",
+    "build": "npm --prefix web run build",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
+  }
+}

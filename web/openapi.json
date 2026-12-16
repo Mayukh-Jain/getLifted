@@ -1,0 +1,2996 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lifted API",
+    "description": "Lifted API for personalized workout plans, nutrition targets, and meal logging.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health",
+        "description": "Report service readiness.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profile": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Fetch current profile, targets, and active plan",
+        "description": "Return the authenticated user's profile, targets, and active weekly plan.",
+        "operationId": "read_profile_api_v1_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileBundleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Create profile, targets, and initial weekly plan",
+        "description": "Save a user's profile, compute daily nutrition targets, and generate their first plan.",
+        "operationId": "create_profile_api_v1_profile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileBundleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Profile already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Update profile and recompute targets and current week's plan",
+        "description": "Update profile attributes, recompute nutrition targets, and regenerate the weekly plan.",
+        "operationId": "patch_profile_api_v1_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileBundleResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans/current": {
+      "get": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Get the active weekly plan",
+        "description": "Return this week's active plan with days and exercise instructions.",
+        "operationId": "read_current_plan_api_v1_plans_current_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active plan found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans/regenerate": {
+      "post": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Regenerate the active weekly plan",
+        "description": "Build and persist a fresh plan from the current profile.",
+        "operationId": "regenerate_plan_api_v1_plans_regenerate_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plan-exercises/{id}/swap": {
+      "post": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Swap a prescribed exercise",
+        "description": "Swap a plan exercise using the deterministic engine and persist the change.",
+        "operationId": "swap_exercise_route_api_v1_plan_exercises__id__swap_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanExerciseResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan exercise or profile not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No compatible swap available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workout-logs": {
+      "post": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Log a completed exercise or set",
+        "description": "Record a completed exercise or set idempotently for (plan_exercise_id, date).",
+        "operationId": "create_workout_log_api_v1_workout_logs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutLogCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutLogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Plan exercise not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "List completed workout logs",
+        "description": "Return the authenticated user's workout logs, optionally filtered by date range.",
+        "operationId": "read_workout_logs_api_v1_workout_logs_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkoutLogResponse"
+                  },
+                  "title": "Response Read Workout Logs Api V1 Workout Logs Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress": {
+      "get": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Get training streak, bodyweight history, and latest exercise weights",
+        "description": "Return current streak, bodyweight entries, and last logged weight per exercise.",
+        "operationId": "read_progress_api_v1_progress_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/weights": {
+      "post": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Add or update a bodyweight entry",
+        "description": "Record or update a daily bodyweight entry.",
+        "operationId": "create_weight_entry_api_v1_weights_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightEntryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/targets": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Get daily calorie and macro targets",
+        "description": "Return the authenticated user's daily calorie and macro targets.",
+        "operationId": "read_targets_api_v1_targets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Targets not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recommendations/meals": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Get four recommended daily meals",
+        "description": "Return breakfast, lunch, snack, and dinner matched to user targets and diet.",
+        "operationId": "read_meal_recommendations_api_v1_recommendations_meals_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "diet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DietType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diet"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendedMealSlotResponse"
+                  },
+                  "title": "Response Read Meal Recommendations Api V1 Recommendations Meals Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Targets not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations/meals/alternatives": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Get alternative foods for swapping a meal slot",
+        "description": "Return diet-compatible food swap options for the given meal slot.",
+        "operationId": "read_meal_alternatives_api_v1_recommendations_meals_alternatives_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slot",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MealSlot"
+            }
+          },
+          {
+            "name": "diet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DietType"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diet"
+            }
+          },
+          {
+            "name": "exclude",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "title": "Exclude"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FoodAlternativeResponse"
+                  },
+                  "title": "Response Read Meal Alternatives Api V1 Recommendations Meals Alternatives Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/foods": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Search foods catalog",
+        "description": "Search the foods table by dish name.",
+        "operationId": "search_foods_route_api_v1_foods_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FoodAlternativeResponse"
+                  },
+                  "title": "Response Search Foods Route Api V1 Foods Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meals/photo-url": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Get a short-lived signed URL for a user-owned meal photo",
+        "description": "Issue a short-lived signed URL for a user-owned photo in private storage.",
+        "operationId": "read_meal_photo_url_api_v1_meals_photo_url_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedPhotoUrlResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden photo path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Meal photo not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meals": {
+      "get": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "List logged meals for a date",
+        "description": "Return the authenticated user's logged meals for the requested date.",
+        "operationId": "read_meals_api_v1_meals_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealLogResponse"
+                  },
+                  "title": "Response Read Meals Api V1 Meals Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Save a confirmed meal log",
+        "description": "Compute nutrition from the foods table and persist a confirmed meal log.",
+        "operationId": "create_meal_api_v1_meals_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealLogCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden photo path.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Referenced food not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meals/{meal_id}": {
+      "delete": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Delete a logged meal",
+        "description": "Delete a user-owned meal log (undo).",
+        "operationId": "delete_meal_api_v1_meals__meal_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Meal log not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meals/analyze": {
+      "post": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Analyze a meal photo and description into food estimates",
+        "description": "Estimate meal items from a photo without saving a meal log.",
+        "operationId": "analyze_meal_api_v1_meals_analyze_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_meal_api_v1_meals_analyze_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealAnalyzeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Image exceeds 6 MB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid image type or description.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily analysis limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Vision model failed or returned invalid JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/account": {
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Delete all user data and stored photos",
+        "description": "Delete profile, plans, logs, meals, weights, targets, and all private photos.",
+        "operationId": "delete_account_api_v1_account_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Storage deletion failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyzedMealItem": {
+        "properties": {
+          "dish_name": {
+            "type": "string",
+            "title": "Dish Name"
+          },
+          "matched": {
+            "type": "boolean",
+            "title": "Matched"
+          },
+          "food_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Food Id"
+          },
+          "matched_food_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Food Name"
+          },
+          "serving": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serving"
+          },
+          "servings": {
+            "type": "number",
+            "title": "Servings"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dish_name",
+          "matched",
+          "servings"
+        ],
+        "title": "AnalyzedMealItem",
+        "description": "Single dish matched (or unmatched) against the foods table."
+      },
+      "Body_analyze_meal_api_v1_meals_analyze_post": {
+        "properties": {
+          "image": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Image",
+            "description": "Meal photo (JPEG, PNG, or WebP, max 6 MB)."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "Body_analyze_meal_api_v1_meals_analyze_post"
+      },
+      "DayKind": {
+        "type": "string",
+        "enum": [
+          "full",
+          "upper",
+          "lower",
+          "push",
+          "pull",
+          "legs",
+          "rest"
+        ],
+        "title": "DayKind",
+        "description": "Kind of day within a weekly workout plan."
+      },
+      "DietType": {
+        "type": "string",
+        "enum": [
+          "veg",
+          "egg",
+          "any"
+        ],
+        "title": "DietType",
+        "description": "Supported dietary preferences."
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "description": "Structured error detail payload."
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "description": "Standard API error envelope: {\"error\": {\"code\", \"message\"}}.",
+        "example": {
+          "error": {
+            "code": "unauthorized",
+            "message": "Missing or invalid authorization token."
+          }
+        }
+      },
+      "ExerciseLastWeightResponse": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "exercise_name": {
+            "type": "string",
+            "title": "Exercise Name"
+          },
+          "muscle_group": {
+            "type": "string",
+            "title": "Muscle Group"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          },
+          "rep_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rep Max"
+          },
+          "hit_top_rep_range": {
+            "type": "boolean",
+            "title": "Hit Top Rep Range",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "exercise_name",
+          "muscle_group",
+          "date",
+          "reps",
+          "weight_kg"
+        ],
+        "title": "ExerciseLastWeightResponse",
+        "description": "Most recent logged weight and reps for an exercise."
+      },
+      "ExperienceLevel": {
+        "type": "string",
+        "enum": [
+          "beginner",
+          "intermediate",
+          "advanced"
+        ],
+        "title": "ExperienceLevel",
+        "description": "Training experience levels supported by the plan generator."
+      },
+      "FoodAlternativeResponse": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Food Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "serving": {
+            "type": "string",
+            "title": "Serving"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          },
+          "diet_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Diet Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id",
+          "name",
+          "serving",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g",
+          "diet_tags"
+        ],
+        "title": "FoodAlternativeResponse",
+        "description": "Alternative food from the foods catalog for swapping a meal slot."
+      },
+      "GoalType": {
+        "type": "string",
+        "enum": [
+          "strength",
+          "ripped",
+          "fit"
+        ],
+        "title": "GoalType",
+        "description": "Supported fitness goals."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "description": "Response payload for the health check endpoint."
+      },
+      "MealAnalyzeResponse": {
+        "properties": {
+          "estimate": {
+            "type": "boolean",
+            "title": "Estimate",
+            "default": true
+          },
+          "photo_path": {
+            "type": "string",
+            "title": "Photo Path"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnalyzedMealItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total_kcal": {
+            "type": "integer",
+            "title": "Total Kcal"
+          },
+          "total_protein_g": {
+            "type": "number",
+            "title": "Total Protein G"
+          },
+          "total_carbs_g": {
+            "type": "number",
+            "title": "Total Carbs G"
+          },
+          "total_fat_g": {
+            "type": "number",
+            "title": "Total Fat G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo_path",
+          "description",
+          "items",
+          "total_kcal",
+          "total_protein_g",
+          "total_carbs_g",
+          "total_fat_g"
+        ],
+        "title": "MealAnalyzeResponse",
+        "description": "Non-persisted meal estimate returned by POST /api/v1/meals/analyze.",
+        "example": {
+          "description": "2 rotis and 1 bowl dal",
+          "estimate": true,
+          "items": [
+            {
+              "carbs_g": 41.0,
+              "dish_name": "Roti (Whole Wheat)",
+              "fat_g": 2.4,
+              "food_id": "33333333-3333-3333-3333-333333333333",
+              "kcal": 210,
+              "matched": true,
+              "matched_food_name": "Roti (Whole Wheat)",
+              "protein_g": 6.8,
+              "serving": "1 medium (35 g)",
+              "servings": 2.0
+            }
+          ],
+          "photo_path": "11111111-1111-1111-1111-111111111111/22222222-2222-2222-2222-222222222222.jpg",
+          "total_carbs_g": 41.0,
+          "total_fat_g": 2.4,
+          "total_kcal": 210,
+          "total_protein_g": 6.8
+        }
+      },
+      "MealItemInput": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Food Id"
+          },
+          "servings": {
+            "type": "number",
+            "maximum": 20.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Servings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id",
+          "servings"
+        ],
+        "title": "MealItemInput",
+        "description": "Confirmed food item and serving count to save in a meal log."
+      },
+      "MealLogCreateRequest": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/MealSlot"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MealItemInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Description",
+            "default": ""
+          },
+          "photo_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Path"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "items"
+        ],
+        "title": "MealLogCreateRequest",
+        "description": "Payload to save a confirmed meal log computed strictly from the foods table."
+      },
+      "MealLogResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "slot": {
+            "$ref": "#/components/schemas/MealSlot"
+          },
+          "photo_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Path"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MealLogSavedItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "date",
+          "slot",
+          "description",
+          "items",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g",
+          "confirmed",
+          "created_at"
+        ],
+        "title": "MealLogResponse",
+        "description": "Serialized meal log row."
+      },
+      "MealLogSavedItem": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "title": "Food Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "serving": {
+            "type": "string",
+            "title": "Serving"
+          },
+          "servings": {
+            "type": "number",
+            "title": "Servings"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id",
+          "name",
+          "serving",
+          "servings",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "MealLogSavedItem",
+        "description": "Persisted food item snapshot stored in meal_logs.items."
+      },
+      "MealSlot": {
+        "type": "string",
+        "enum": [
+          "breakfast",
+          "lunch",
+          "snack",
+          "dinner"
+        ],
+        "title": "MealSlot",
+        "description": "Supported daily meal slots."
+      },
+      "PlanDayResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "weekday": {
+            "type": "integer",
+            "title": "Weekday"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DayKind"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PlanExerciseResponse"
+            },
+            "type": "array",
+            "title": "Exercises"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "weekday",
+          "kind",
+          "exercises"
+        ],
+        "title": "PlanDayResponse",
+        "description": "Serialized weekday inside a weekly plan."
+      },
+      "PlanExerciseResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "muscle_group": {
+            "type": "string",
+            "title": "Muscle Group"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "movement_type": {
+            "type": "string",
+            "title": "Movement Type"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions",
+            "default": ""
+          },
+          "sets": {
+            "type": "integer",
+            "title": "Sets"
+          },
+          "rep_min": {
+            "type": "integer",
+            "title": "Rep Min"
+          },
+          "rep_max": {
+            "type": "integer",
+            "title": "Rep Max"
+          },
+          "rest_s": {
+            "type": "integer",
+            "title": "Rest S"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exercise_id",
+          "name",
+          "muscle_group",
+          "equipment",
+          "movement_type",
+          "sets",
+          "rep_min",
+          "rep_max",
+          "rest_s",
+          "position"
+        ],
+        "title": "PlanExerciseResponse",
+        "description": "Serialized exercise prescription inside a plan day."
+      },
+      "PlanResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "week_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Week Start"
+          },
+          "split": {
+            "type": "string",
+            "title": "Split"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDayResponse"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "week_start",
+          "split",
+          "status",
+          "days"
+        ],
+        "title": "PlanResponse",
+        "description": "Serialized weekly workout plan."
+      },
+      "ProfileBundleResponse": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/ProfileResponse"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/TargetsResponse"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "targets",
+          "plan"
+        ],
+        "title": "ProfileBundleResponse",
+        "description": "Combined profile, computed targets, and active weekly plan.",
+        "example": {
+          "plan": {
+            "days": [],
+            "id": "22222222-2222-2222-2222-222222222222",
+            "split": "upper_lower",
+            "status": "active",
+            "user_id": "11111111-1111-1111-1111-111111111111",
+            "week_start": "2026-12-14"
+          },
+          "profile": {
+            "age": 27,
+            "created_at": "2026-12-16T12:00:00Z",
+            "days_per_week": 4,
+            "diet": "veg",
+            "equipment": [
+              "bodyweight",
+              "dumbbell",
+              "barbell"
+            ],
+            "experience": "intermediate",
+            "goal": "ripped",
+            "height_cm": 176.0,
+            "injuries": [
+              "knee"
+            ],
+            "sex": "male",
+            "updated_at": "2026-12-16T12:00:00Z",
+            "user_id": "11111111-1111-1111-1111-111111111111",
+            "weight_kg": 74.5
+          },
+          "targets": {
+            "carbs_g": 273.8,
+            "fat_g": 62.6,
+            "kcal": 2254,
+            "protein_g": 149.0,
+            "updated_at": "2026-12-16T12:00:00Z",
+            "user_id": "11111111-1111-1111-1111-111111111111"
+          }
+        }
+      },
+      "ProfileCreateRequest": {
+        "properties": {
+          "height_cm": {
+            "type": "number",
+            "maximum": 250.0,
+            "minimum": 100.0,
+            "title": "Height Cm",
+            "description": "Height in centimeters (100-250)."
+          },
+          "weight_kg": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 30.0,
+            "title": "Weight Kg",
+            "description": "Weight in kilograms (30-300)."
+          },
+          "age": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 13.0,
+            "title": "Age",
+            "description": "Age in years (13-100)."
+          },
+          "sex": {
+            "$ref": "#/components/schemas/SexType"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/GoalType"
+          },
+          "days_per_week": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 2.0,
+            "title": "Days Per Week",
+            "description": "Training days per week (2-6)."
+          },
+          "equipment": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Equipment"
+          },
+          "injuries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Injuries"
+          },
+          "diet": {
+            "$ref": "#/components/schemas/DietType"
+          },
+          "experience": {
+            "$ref": "#/components/schemas/ExperienceLevel",
+            "default": "intermediate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "height_cm",
+          "weight_kg",
+          "age",
+          "sex",
+          "goal",
+          "days_per_week",
+          "diet"
+        ],
+        "title": "ProfileCreateRequest",
+        "description": "Payload to create a user's profile, targets, and initial weekly plan.",
+        "example": {
+          "age": 27,
+          "days_per_week": 4,
+          "diet": "veg",
+          "equipment": [
+            "bodyweight",
+            "dumbbell",
+            "barbell"
+          ],
+          "experience": "intermediate",
+          "goal": "ripped",
+          "height_cm": 176.0,
+          "injuries": [
+            "knee"
+          ],
+          "sex": "male",
+          "weight_kg": 74.5
+        }
+      },
+      "ProfileResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "height_cm": {
+            "type": "number",
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "sex": {
+            "$ref": "#/components/schemas/SexType"
+          },
+          "goal": {
+            "$ref": "#/components/schemas/GoalType"
+          },
+          "days_per_week": {
+            "type": "integer",
+            "title": "Days Per Week"
+          },
+          "equipment": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Equipment"
+          },
+          "injuries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Injuries"
+          },
+          "diet": {
+            "$ref": "#/components/schemas/DietType"
+          },
+          "experience": {
+            "$ref": "#/components/schemas/ExperienceLevel"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "height_cm",
+          "weight_kg",
+          "age",
+          "sex",
+          "goal",
+          "days_per_week",
+          "equipment",
+          "injuries",
+          "diet",
+          "experience",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ProfileResponse",
+        "description": "Serialized user profile."
+      },
+      "ProfileUpdateRequest": {
+        "properties": {
+          "height_cm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 250.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Cm"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 13.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SexType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GoalType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "days_per_week": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 6.0,
+                "minimum": 2.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Per Week"
+          },
+          "equipment": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equipment"
+          },
+          "injuries": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Injuries"
+          },
+          "diet": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DietType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "experience": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ProfileUpdateRequest",
+        "description": "Partial update payload for /api/v1/profile.",
+        "example": {
+          "days_per_week": 5,
+          "equipment": [
+            "barbell",
+            "dumbbell",
+            "cable"
+          ],
+          "goal": "strength",
+          "weight_kg": 72.0
+        }
+      },
+      "ProgressResponse": {
+        "properties": {
+          "streak_days": {
+            "type": "integer",
+            "title": "Streak Days"
+          },
+          "weekly_days_trained": {
+            "type": "integer",
+            "title": "Weekly Days Trained",
+            "default": 0
+          },
+          "weekly_days_planned": {
+            "type": "integer",
+            "title": "Weekly Days Planned",
+            "default": 0
+          },
+          "weights": {
+            "items": {
+              "$ref": "#/components/schemas/WeightEntryResponse"
+            },
+            "type": "array",
+            "title": "Weights"
+          },
+          "last_logged_weights": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseLastWeightResponse"
+            },
+            "type": "array",
+            "title": "Last Logged Weights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "streak_days",
+          "weights",
+          "last_logged_weights"
+        ],
+        "title": "ProgressResponse",
+        "description": "User's workout streak, bodyweight history, and latest weights per exercise."
+      },
+      "RecommendedFoodItem": {
+        "properties": {
+          "food_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Food Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "serving": {
+            "type": "string",
+            "title": "Serving"
+          },
+          "servings": {
+            "type": "number",
+            "title": "Servings"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "food_id",
+          "name",
+          "serving",
+          "servings",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "RecommendedFoodItem",
+        "description": "Single recommended food entry backed by the foods table."
+      },
+      "RecommendedMealSlotResponse": {
+        "properties": {
+          "slot": {
+            "$ref": "#/components/schemas/MealSlot"
+          },
+          "meal_name": {
+            "type": "string",
+            "title": "Meal Name"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedFoodItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slot",
+          "meal_name",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g",
+          "items"
+        ],
+        "title": "RecommendedMealSlotResponse",
+        "description": "Recommended meal slot with food items and macro totals."
+      },
+      "SexType": {
+        "type": "string",
+        "enum": [
+          "female",
+          "male",
+          "other"
+        ],
+        "title": "SexType",
+        "description": "Biological sex options used for calorie/target formulas."
+      },
+      "SignedPhotoUrlResponse": {
+        "properties": {
+          "photo_path": {
+            "type": "string",
+            "title": "Photo Path"
+          },
+          "signed_url": {
+            "type": "string",
+            "title": "Signed Url"
+          },
+          "expires_in_s": {
+            "type": "integer",
+            "title": "Expires In S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo_path",
+          "signed_url",
+          "expires_in_s"
+        ],
+        "title": "SignedPhotoUrlResponse",
+        "description": "Short-lived signed URL for viewing a private meal photo."
+      },
+      "TargetsResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "kcal": {
+            "type": "integer",
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "title": "Fat G"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g",
+          "updated_at"
+        ],
+        "title": "TargetsResponse",
+        "description": "Daily calorie and macronutrient targets."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WeightCreateRequest": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "weight_kg": {
+            "type": "number",
+            "maximum": 300.0,
+            "minimum": 30.0,
+            "title": "Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weight_kg"
+        ],
+        "title": "WeightCreateRequest",
+        "description": "Payload to record or update a daily bodyweight entry.",
+        "example": {
+          "date": "2026-12-16",
+          "weight_kg": 74.2
+        }
+      },
+      "WeightEntryResponse": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "date",
+          "weight_kg"
+        ],
+        "title": "WeightEntryResponse",
+        "description": "Serialized bodyweight entry."
+      },
+      "WorkoutLogCreateRequest": {
+        "properties": {
+          "plan_exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Exercise Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "set_no": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Set No",
+            "default": 1
+          },
+          "reps": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Reps"
+          },
+          "weight_kg": {
+            "type": "number",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Weight Kg"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_exercise_id",
+          "reps",
+          "weight_kg"
+        ],
+        "title": "WorkoutLogCreateRequest",
+        "description": "Payload to record a completed exercise or set (idempotent per plan_exercise_id + date).",
+        "example": {
+          "date": "2026-12-16",
+          "plan_exercise_id": "33333333-3333-3333-3333-333333333333",
+          "reps": 8,
+          "set_no": 1,
+          "weight_kg": 60.0
+        }
+      },
+      "WorkoutLogResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "plan_exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Plan Exercise Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "set_no": {
+            "type": "integer",
+            "title": "Set No"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "weight_kg": {
+            "type": "number",
+            "title": "Weight Kg"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "plan_exercise_id",
+          "date",
+          "set_no",
+          "reps",
+          "weight_kg",
+          "created_at"
+        ],
+        "title": "WorkoutLogResponse",
+        "description": "Serialized workout log record."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

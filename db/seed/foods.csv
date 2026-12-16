@@ -1,0 +1,76 @@
+# NOTICE: Nutrition values in this file are APPROXIMATE estimates for development seeding only.
+# Before launch, every item MUST be verified against USDA FoodData Central or Indian Food Composition Tables (ICMR-NIN IFCT).
+# diet_tags uses pipe-separated values from: veg, egg, any.
+name,serving,kcal,protein_g,carbs_g,fat_g,diet_tags
+Roti (Whole Wheat),1 medium (35 g),105,3.4,20.5,1.2,veg|any
+Dal (Cooked Toor/Yellow Dal),1 katori (150 g),155,8.5,24.0,2.5,veg|any
+Dal Tadka,1 katori (150 g),195,8.0,23.0,7.5,veg|any
+Moong Dal (Cooked),1 katori (150 g),140,9.0,22.0,1.5,veg|any
+Masoor Dal (Cooked),1 katori (150 g),150,9.5,23.5,1.5,veg|any
+Rajma (Kidney Bean Curry),1 katori (150 g),210,10.5,31.0,4.5,veg|any
+Chole (Chickpea Curry),1 katori (150 g),225,9.5,32.0,6.0,veg|any
+Paneer (Raw/Cottage Cheese),100 g,265,18.3,3.5,20.8,veg|any
+Paneer Bhurji,100 g,280,17.0,5.5,21.5,veg|any
+Palak Paneer,1 katori (180 g),250,12.5,9.5,18.0,veg|any
+Curd (Plain Dahi),1 katori (150 g),98,5.2,6.8,5.5,veg|any
+Low-Fat Curd,1 katori (150 g),72,5.8,7.2,2.2,veg|any
+Greek Yogurt (Plain),150 g,95,15.0,5.5,0.8,veg|any
+Buttermilk (Chaas),1 glass (250 ml),48,2.5,4.2,2.0,veg|any
+Sweet Lassi,1 glass (250 ml),185,5.5,27.0,5.8,veg|any
+Rice (Steamed White Rice),1 katori (150 g),195,4.0,42.5,0.4,veg|any
+Brown Rice (Cooked),1 katori (150 g),170,3.8,35.5,1.4,veg|any
+Vegetable Khichdi,1 bowl (200 g),245,7.8,41.0,5.2,veg|any
+Vegetable Pulao,1 bowl (200 g),285,6.2,46.0,8.0,veg|any
+Chilla (Besan Chilla),1 medium (70 g),165,7.5,21.0,5.5,veg|any
+Moong Dal Chilla,1 medium (70 g),150,8.5,19.5,4.0,veg|any
+Idli (Steamed),2 pieces (100 g),145,4.2,30.0,0.8,veg|any
+Dosa (Plain),1 medium (90 g),185,4.5,31.0,4.8,veg|any
+Masala Dosa,1 medium (160 g),340,7.2,52.0,11.5,veg|any
+Ragi Dosa,1 medium (90 g),165,4.2,29.0,3.5,veg|any
+Poha (Cooked Flattened Rice),1 plate (180 g),250,4.8,44.0,6.2,veg|any
+Upma (Semolina),1 bowl (180 g),240,5.5,38.0,7.0,veg|any
+Aloo Paratha,1 medium (120 g),290,6.2,42.0,10.5,veg|any
+Sambar,1 katori (150 ml),95,4.2,14.0,2.2,veg|any
+Soya Chunks (Boiled),50 g dry,172,26.0,16.5,0.3,veg|any
+Tofu (Firm),100 g,144,15.5,3.5,8.0,veg|any
+Sprouted Moong Salad,1 bowl (100 g),85,6.8,13.5,0.6,veg|any
+Roasted Chana,30 g,110,6.0,17.5,1.6,veg|any
+Makhana (Roasted Fox Nuts),30 g,105,2.9,22.0,0.3,veg|any
+Eggs (Boiled Whole Eggs),2 large (100 g),155,12.6,1.1,10.6,egg|any
+Egg Whites (Boiled),4 whites (132 g),68,14.4,1.0,0.2,egg|any
+Egg Omelette (2 Eggs),1 serving (120 g),210,13.0,1.8,16.5,egg|any
+Egg Bhurji (2 Eggs),1 serving (130 g),225,13.2,4.5,17.0,egg|any
+Egg Curry (2 Eggs),1 bowl (200 g),275,14.0,8.5,20.0,egg|any
+Chicken Breast (Grilled),100 g cooked,165,31.0,0.0,3.6,any
+Chicken Thigh (Grilled),100 g cooked,209,26.0,0.0,10.9,any
+Chicken Curry (Home Style),1 bowl (180 g),260,24.0,6.5,15.0,any
+Tandoori Chicken,150 g cooked,245,32.0,3.0,11.0,any
+Fish (Rohu Curry),150 g,220,21.5,5.5,12.0,any
+Fish (Grilled Salmon),100 g cooked,206,22.1,0.0,12.4,any
+Fish (Canned Tuna in Water),100 g drained,116,25.5,0.0,0.8,any
+Prawns (Grilled),100 g cooked,99,24.0,0.2,0.3,any
+Mutton Curry,150 g,310,23.0,5.0,22.0,any
+Oats (Rolled Oats Dry),40 g,152,5.4,27.0,2.7,veg|any
+Oats Upma,1 bowl (180 g),215,7.2,34.0,5.5,veg|any
+Milk (Toned Milk),1 glass (250 ml),150,7.5,12.0,7.5,veg|any
+Milk (Whole Milk),1 glass (250 ml),165,8.0,12.0,9.5,veg|any
+Milk (Skimmed Milk),1 glass (250 ml),88,8.5,12.5,0.3,veg|any
+Whey Protein Concentrate,1 scoop (30 g),120,24.0,2.5,1.8,veg|any
+Banana,1 medium (118 g),105,1.3,27.0,0.4,veg|any
+Apple,1 medium (182 g),95,0.5,25.0,0.3,veg|any
+Mango,1 cup sliced (165 g),99,1.4,24.7,0.6,veg|any
+Papaya,1 cup cubed (145 g),62,0.7,15.7,0.4,veg|any
+Guava,1 medium (100 g),68,2.6,14.3,1.0,veg|any
+Dates (Medjool),2 pieces (48 g),133,0.9,36.0,0.1,veg|any
+Almonds,15 g (12 nuts),87,3.2,3.2,7.5,veg|any
+Peanuts (Roasted),30 g,176,7.8,4.8,14.9,veg|any
+Peanut Butter,1 tbsp (16 g),94,4.0,3.2,8.0,veg|any
+Chia Seeds,1 tbsp (12 g),58,2.0,5.0,3.7,veg|any
+Whole Wheat Bread,2 slices (60 g),150,5.8,28.0,2.0,veg|any
+Quinoa (Cooked),1 cup (185 g),222,8.1,39.4,3.6,veg|any
+Sweet Potato (Boiled),1 medium (130 g),112,2.0,26.1,0.1,veg|any
+Potato (Boiled),1 medium (150 g),130,3.0,30.0,0.2,veg|any
+Mixed Vegetables (Stir-Fried),1 katori (150 g),110,3.2,12.0,5.5,veg|any
+Broccoli (Steamed),1 cup (150 g),52,3.6,10.8,0.6,veg|any
+Ghee,1 tsp (5 g),45,0.0,0.0,5.0,veg|any
+Olive Oil,1 tbsp (14 g),119,0.0,0.0,13.5,veg|any
