@@ -204,4 +204,110 @@ describe("/setup onboarding wizard", () => {
     });
     expect(confettiMock).not.toHaveBeenCalled();
   });
+
+  it("switches Step 4 cleanly to Sign in mode and submits via signInWithPassword", async () => {
+    const signUpSpy = vi.fn();
+    const signInSpy = vi.fn(async () => ({
+      data: {
+        user: { id: "user-existing" } as User,
+        session: {
+          access_token: "jwt-existing",
+          refresh_token: "ref",
+          expires_in: 3600,
+          token_type: "bearer",
+          user: { id: "user-existing", email: "returning@lifted.app" } as User,
+        } as Session,
+      },
+      error: null,
+    }));
+
+    const supabase = {
+      auth: {
+        getSession: vi.fn(async () => ({ data: { session: null }, error: null })),
+        onAuthStateChange: vi.fn(() => ({
+          data: { subscription: { unsubscribe: () => undefined } },
+        })),
+        signUp: signUpSpy,
+        signInWithPassword: signInSpy,
+        signInWithOAuth: vi.fn(),
+        signOut: vi.fn(async () => ({ error: null })),
+      },
+    } as unknown as SupabaseClient;
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/health")) {
+          return new Response(JSON.stringify({ status: "ok" }), { status: 200 });
+        }
+        if (url.endsWith("/api/v1/profile")) {
+          return new Response(
+            JSON.stringify({
+              profile: {
+                user_id: "user-existing",
+                height_cm: 175,
+                weight_kg: 72,
+                age: 26,
+                sex: "male",
+                goal: "fit",
+                days_per_week: 4,
+                equipment: ["bodyweight", "dumbbell"],
+                injuries: [],
+                diet: "any",
+                experience: "intermediate",
+                created_at: "2026-12-16T00:00:00Z",
+                updated_at: "2026-12-16T00:00:00Z",
+              },
+              targets: {
+                user_id: "user-existing",
+                kcal: 2200,
+                protein_g: 130,
+                carbs_g: 250,
+                fat_g: 60,
+                updated_at: "2026-12-16T00:00:00Z",
+              },
+              plan: {
+                id: "plan-existing",
+                user_id: "user-existing",
+                week_start: "2026-12-14",
+                split: "upper_lower",
+                status: "active",
+                days: [],
+              },
+            }),
+            { status: 201 }
+          );
+        }
+        return new Response("{}", { status: 404 });
+      })
+    );
+
+    renderOnboarding(supabase);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
+    expect(screen.getByRole("heading", { name: "Save your plan" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Sign in to build your plan" })
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "returning@lifted.app" },
+    });
+    fireEvent.change(screen.getByLabelText("Password"), {
+      target: { value: "secret123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Sign in & build week" }));
+
+    await waitFor(() => {
+      expect(signInSpy).toHaveBeenCalledTimes(1);
+    });
+    expect(signUpSpy).not.toHaveBeenCalled();
+    expect(await screen.findByRole("heading", { name: "No plan ready yet" })).toBeTruthy();
+  });
 });

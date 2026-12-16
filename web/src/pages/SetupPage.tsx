@@ -277,16 +277,29 @@ export function SetupPage() {
     setSubmitting(true);
     try {
       if (!session) {
-        const authResult =
+        let authResult =
           authMode === "signup"
             ? await signUp(email.trim(), password)
             : await signIn(email.trim(), password);
 
+        if (
+          authMode === "signup" &&
+          authResult.error &&
+          /already\s+(registered|exists)/i.test(authResult.error)
+        ) {
+          setAuthMode("signin");
+          authResult = await signIn(email.trim(), password);
+        }
+
         if (authResult.error) {
+          const isEmailRateLimit =
+            authMode === "signup" && /rate\s*limit/i.test(authResult.error);
           setStatusBanner({
             tone: "warning",
             title: authMode === "signup" ? "Sign up failed" : "Sign in failed",
-            text: authResult.error,
+            text: isEmailRateLimit
+              ? "Too many signup emails right now. Switch to Sign in above if you already have an account."
+              : authResult.error,
           });
           setSubmitting(false);
           return;
@@ -764,12 +777,18 @@ export function SetupPage() {
             Finish
           </span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">
-            {session ? "Ready to build" : "Save your plan"}
+            {session
+              ? "Ready to build"
+              : authMode === "signup"
+                ? "Save your plan"
+                : "Sign in to build your plan"}
           </h1>
           <p className="mt-1 text-sm font-semibold text-ink/80">
             {session
               ? `Signed in as ${user?.email ?? "your account"}. Tap below to build your week.`
-              : "Create an account with email or Google so we can save your week."}
+              : authMode === "signup"
+                ? "Create an account with email or Google so we can save your week."
+                : "Sign in to your existing account and save your new weekly plan."}
           </p>
 
           {!isConfigured && !session ? (
@@ -801,6 +820,29 @@ export function SetupPage() {
           >
             {!session ? (
               <>
+                <div role="group" aria-label="Account mode" className="flex flex-wrap gap-2">
+                  <Chip
+                    selected={authMode === "signup"}
+                    onToggle={() => {
+                      setStatusBanner(null);
+                      setStepErrors({});
+                      setAuthMode("signup");
+                    }}
+                  >
+                    Create account
+                  </Chip>
+                  <Chip
+                    selected={authMode === "signin"}
+                    onToggle={() => {
+                      setStatusBanner(null);
+                      setStepErrors({});
+                      setAuthMode("signin");
+                    }}
+                  >
+                    Sign in
+                  </Chip>
+                </div>
+
                 <div>
                   <label htmlFor="setup-email" className="block text-sm font-bold text-ink">
                     Email
@@ -860,19 +902,6 @@ export function SetupPage() {
                 >
                   Continue with Google
                 </Button>
-
-                <Button
-                  variant="ghost"
-                  fullWidth
-                  onClick={() => {
-                    setStatusBanner(null);
-                    setAuthMode((m) => (m === "signup" ? "signin" : "signup"));
-                  }}
-                >
-                  {authMode === "signup"
-                    ? "Already have an account? Sign in"
-                    : "New here? Create an account"}
-                </Button>
               </>
             ) : null}
 
@@ -881,7 +910,7 @@ export function SetupPage() {
                 Back
               </Button>
               <Button type="submit" variant="accent" size="lg" loading={submitting}>
-                Build my week
+                {!session && authMode === "signin" ? "Sign in & build week" : "Build my week"}
               </Button>
             </div>
           </form>
