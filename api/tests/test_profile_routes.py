@@ -372,3 +372,86 @@ def test_openapi_docs_expose_routes_and_example_payloads(
     assert "example" in schemas["ProfileUpdateRequest"]
     assert "example" in schemas["ProfileBundleResponse"]
     assert "example" in schemas["ErrorResponse"]
+
+
+def test_es256_jwks_token_verification_and_rejection(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Supabase ES256 tokens signed with ECC P-256 verify via JWKS; forged/HS256 mismatch fail 401."""
+    import base64
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.serialization import (
+        Encoding,
+        NoEncryption,
+        PrivateFormat,
+    )
+    from app.auth import clear_jwks_cache, verify_supabase_token
+    from app.errors import AppError
+
+    def _b64u(num: int) -> str:
+        raw = num.to_bytes(32, "big")
+        return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+    private_key = ec.generate_private_key(ec.SECP256R1())
+    pub_numbers = private_key.public_key().public_numbers()
+    pem_private = private_key.private_bytes(
+        Encoding.PEM,
+        PrivateFormat.PKCS8,
+        NoEncryption(),
+    )
+    kid = "6017d058-92ef-4cfb-86b3-85aba4abca3b"
+    jwks_payload = [
+        {
+            "alg": "ES256",
+            "crv": "P-256",
+            "kty": "EC",
+            "use": "sig",
+            "kid": kid,
+            "x": _b64u(pub_numbers.x),
+            "y": _b64u(pub_numbers.y),
+        }
+    ]
+
+    clear_jwks_cache()
+    monkeypatch.setattr("app.auth.fetch_supabase_jwks", lambda _url, force_refresh=False: jwks_payload)
+
+    settings = Settings(
+        supabase_url="https://example.supabase.co",
+        supabase_jwt_secret="",
+        supabase_jwt_audience="authenticated",
+    )
+    uid = uuid.uuid4()
+    now = datetime.now(timezone.utc)
+    es_token = str(
+        jwt.encode(
+            {
+                "sub": str(uid),
+                "aud": "authenticated",
+                "iat": int(now.timestamp()),
+                "exp": int((now + timedelta(hours=1)).timestamp()),
+            },
+            pem_private,
+            algorithm="ES256",
+            headers={"kid": kid},
+        )
+    )
+
+    assert verify_supabase_token(es_token, settings) == uid
+
+    # Unknown kid triggers refresh & fails 401 when not in JWKS
+    unknown_kid_token = str(
+        jwt.encode(
+            {"sub": str(uid), "aud": "authenticated"},
+            pem_private,
+            algorithm="ES256",
+            headers={"kid": "unknown-kid"},
+        )
+    )
+    with pytest.raises(AppError) as kid_exc:
+        verify_supabase_token(unknown_kid_token, settings)
+    assert kid_exc.value.status_code == 401
+
+    # HS256 token rejected cleanly when no shared JWT secret matches
+    hs_token = _make_token(uid)
+    with pytest.raises(AppError) as hs_exc:
+        verify_supabase_token(hs_token, settings)
+    assert hs_exc.value.status_code == 401
+

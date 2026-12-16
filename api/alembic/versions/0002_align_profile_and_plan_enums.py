@@ -10,7 +10,7 @@ from pathlib import Path
 
 from alembic import op
 
-revision: str = "0002_align_profile_and_plan_enums"
+revision: str = "0002_align_profile_enums"
 down_revision: str | Sequence[str] | None = "0001_initial_schema"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None

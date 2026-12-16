@@ -10,8 +10,8 @@ from pathlib import Path
 
 from alembic import op
 
-revision: str = "0003_private_storage_bucket_rls"
-down_revision: str | Sequence[str] | None = "0002_align_profile_and_plan_enums"
+revision: str = "0003_private_storage_rls"
+down_revision: str | Sequence[str] | None = "0002_align_profile_enums"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
