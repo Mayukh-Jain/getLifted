@@ -1,11 +1,12 @@
 """Repository contract and SQLAlchemy implementation for plans, workout logs, and weights."""
 
-from datetime import date, datetime, timezone
+from datetime import date
 from decimal import Decimal
 from typing import Protocol
 import uuid
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.models import (
@@ -109,6 +110,7 @@ class WorkoutRepository(Protocol):
 
 def build_last_logged_weights(
     rows: list[tuple[uuid.UUID, str, str, date, int, float, int, int]],
+    required_sets: dict[tuple[uuid.UUID, date], int] | None = None,
 ) -> list[ExerciseLastWeightResponse]:
     """Summarize each exercise's latest session weight and whether every set hit rep_max.
 
@@ -125,7 +127,8 @@ def build_last_logged_weights(
     summaries: list[ExerciseLastWeightResponse] = []
     for ex_id, session_rows in latest_rows.items():
         ex_name, muscle_group, log_date, reps, weight_kg, rep_min, rep_max = session_rows[0]
-        hit_top = all(r_max > 0 and r_reps >= r_max for _, _, _, r_reps, _, _, r_max in session_rows)
+        expected = (required_sets or {}).get((ex_id, log_date), 1)
+        hit_top = len(session_rows) >= expected and all(r_max > 0 and r_reps >= r_max for _, _, _, r_reps, _, _, r_max in session_rows)
         summaries.append(
             ExerciseLastWeightResponse(
                 exercise_id=ex_id,
@@ -321,31 +324,21 @@ class SqlAlchemyWorkoutRepository:
         user_id: uuid.UUID,
         payload: WorkoutLogCreateRequest,
     ) -> WorkoutLogResponse:
-        existing = self._session.scalar(
-            select(WorkoutLog).where(
-                WorkoutLog.user_id == user_id,
-                WorkoutLog.plan_exercise_id == payload.plan_exercise_id,
-                WorkoutLog.date == payload.date,
-            )
+        statement = insert(WorkoutLog).values(
+            user_id=user_id,
+            plan_exercise_id=payload.plan_exercise_id,
+            date=payload.date,
+            set_no=payload.set_no,
+            reps=payload.reps,
+            weight_kg=Decimal(str(payload.weight_kg)),
         )
-        if existing is not None:
-            existing.set_no = payload.set_no
-            existing.reps = payload.reps
-            existing.weight_kg = Decimal(str(payload.weight_kg))
-            self._session.flush()
-            row = existing
-        else:
-            row = WorkoutLog(
-                user_id=user_id,
-                plan_exercise_id=payload.plan_exercise_id,
-                date=payload.date,
-                set_no=payload.set_no,
-                reps=payload.reps,
-                weight_kg=Decimal(str(payload.weight_kg)),
-                created_at=datetime.now(timezone.utc),
-            )
-            self._session.add(row)
-            self._session.flush()
+        upsert = statement.on_conflict_do_update(
+            index_elements=["user_id", "plan_exercise_id", "date", "set_no"],
+            set_={"reps": statement.excluded.reps, "weight_kg": statement.excluded.weight_kg},
+        )
+        row = self._session.scalars(
+            upsert.returning(WorkoutLog), execution_options={"populate_existing": True}
+        ).one()
 
         return WorkoutLogResponse(
             id=row.id,
@@ -364,16 +357,21 @@ class SqlAlchemyWorkoutRepository:
         date_from: date | None = None,
         date_to: date | None = None,
     ) -> list[WorkoutLogResponse]:
-        stmt = select(WorkoutLog).where(WorkoutLog.user_id == user_id)
+        stmt = (
+            select(WorkoutLog, PlanExercise.exercise_id)
+            .join(PlanExercise, PlanExercise.id == WorkoutLog.plan_exercise_id)
+            .where(WorkoutLog.user_id == user_id)
+        )
         if date_from is not None:
             stmt = stmt.where(WorkoutLog.date >= date_from)
         if date_to is not None:
             stmt = stmt.where(WorkoutLog.date <= date_to)
-        rows = self._session.scalars(
+        rows = self._session.execute(
             stmt.order_by(WorkoutLog.date.asc(), WorkoutLog.created_at.asc())
         ).all()
         return [
             WorkoutLogResponse(
+                exercise_id=exercise_id,
                 id=row.id,
                 user_id=row.user_id,
                 plan_exercise_id=row.plan_exercise_id,
@@ -383,7 +381,7 @@ class SqlAlchemyWorkoutRepository:
                 weight_kg=float(row.weight_kg),
                 created_at=row.created_at,
             )
-            for row in rows
+            for row, exercise_id in rows
         ]
 
     def upsert_weight(
@@ -431,10 +429,21 @@ class SqlAlchemyWorkoutRepository:
         ]
 
     def list_completed_workout_dates(self, user_id: uuid.UUID) -> set[date]:
+        # A quick completion records the prescribed final set. Earlier sets
+        # alone do not complete a day, and extra sets cannot replace a move.
+        expected = (
+            select(func.count(PlanExercise.id))
+            .where(PlanExercise.plan_day_id == PlanDay.id)
+            .correlate(PlanDay)
+            .scalar_subquery()
+        )
         dates = self._session.scalars(
             select(WorkoutLog.date)
-            .where(WorkoutLog.user_id == user_id)
-            .distinct()
+            .join(PlanExercise, PlanExercise.id == WorkoutLog.plan_exercise_id)
+            .join(PlanDay, PlanDay.id == PlanExercise.plan_day_id)
+            .where(WorkoutLog.user_id == user_id, WorkoutLog.set_no == PlanExercise.sets)
+            .group_by(WorkoutLog.date, PlanDay.id)
+            .having(func.count(PlanExercise.id.distinct()) == expected)
         ).all()
         return set(dates)
 
@@ -452,6 +461,7 @@ class SqlAlchemyWorkoutRepository:
                 WorkoutLog.weight_kg,
                 PlanExercise.rep_min,
                 PlanExercise.rep_max,
+                PlanExercise.sets,
             )
             .join(PlanExercise, PlanExercise.exercise_id == Exercise.id)
             .join(WorkoutLog, WorkoutLog.plan_exercise_id == PlanExercise.id)
@@ -474,6 +484,7 @@ class SqlAlchemyWorkoutRepository:
                 rep_min,
                 rep_max,
             )
-            for ex_id, ex_name, muscle_group, log_date, reps, weight_kg, rep_min, rep_max in rows
+            for ex_id, ex_name, muscle_group, log_date, reps, weight_kg, rep_min, rep_max, _sets in rows
         ]
-        return build_last_logged_weights(normalized)
+        required = {(row[0], row[3]): row[8] for row in rows}
+        return build_last_logged_weights(normalized, required)

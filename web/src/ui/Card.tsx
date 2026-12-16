@@ -23,7 +23,7 @@ const CARD_CLASSES: Record<CardVariant, string> = {
 export function Card({
   variant = "white",
   className = "",
-  animateOnMount = true,
+  animateOnMount = false,
   children,
 }: CardProps) {
   return (
@@ -31,7 +31,7 @@ export function Card({
       initial={animateOnMount ? { opacity: 0, y: 12 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: MOTION.cardRiseDuration, ease: "easeOut" }}
-      className={`rounded-[24px] p-6 shadow-sm ${CARD_CLASSES[variant]} ${className}`}
+      className={`panel rounded-[24px] p-6 shadow-sm ${CARD_CLASSES[variant]} ${className}`}
     >
       {children}
     </motion.div>

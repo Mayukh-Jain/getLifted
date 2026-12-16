@@ -179,10 +179,10 @@ describe("/progress page", () => {
 
     expect(await screen.findByText("No bodyweight entries yet")).toBeTruthy();
     expect(
-      screen.getByText("Complete your first workout day on Plan to start your streak.")
+      screen.getByText("Finish your first workout to start a streak.")
     ).toBeTruthy();
     expect(
-      screen.getByText("Tick off your exercises on Plan to fill this week's bar.")
+      screen.getByText("Each completed workout fills this bar.")
     ).toBeTruthy();
     expect(screen.getByText("No lifts logged yet")).toBeTruthy();
     expect(screen.getByText("0 of 4 days trained")).toBeTruthy();

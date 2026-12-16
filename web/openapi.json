@@ -444,7 +444,7 @@
           "plans & workouts"
         ],
         "summary": "Log a completed exercise or set",
-        "description": "Record a completed exercise or set idempotently for (plan_exercise_id, date).",
+        "description": "Record a completed exercise or set idempotently for (plan_exercise_id, date, set_no).",
         "operationId": "create_workout_log_api_v1_workout_logs_post",
         "security": [
           {
@@ -1200,6 +1200,63 @@
       }
     },
     "/api/v1/meals/{meal_id}": {
+      "put": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Update a confirmed meal",
+        "description": "Compute nutrition from the foods table and persist a confirmed meal log.",
+        "operationId": "update_meal_api_v1_meals__meal_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "meal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Meal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealLogCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealLogResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "meals"
@@ -1247,6 +1304,49 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/meals/photo": {
+      "delete": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Delete Photo",
+        "description": "Erase one private photo without removing nutrition logs.",
+        "operationId": "delete_photo_api_v1_meals_photo_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "title": "Path"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -1397,6 +1497,41 @@
           }
         ]
       }
+    },
+    "/api/v1/account/export": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "summary": "Export Account",
+        "description": "Export the authenticated user's fitness records.",
+        "operationId": "export_account_api_v1_account_export_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response Export Account Api V1 Account Export Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1516,6 +1651,11 @@
             "maxLength": 300,
             "title": "Description",
             "default": ""
+          },
+          "store_photo": {
+            "type": "boolean",
+            "title": "Store Photo",
+            "default": false
           }
         },
         "type": "object",
@@ -1762,7 +1902,14 @@
             "default": true
           },
           "photo_path": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Photo Path"
           },
           "photo_url": {
@@ -2922,7 +3069,7 @@
           "weight_kg"
         ],
         "title": "WorkoutLogCreateRequest",
-        "description": "Payload to record a completed exercise or set (idempotent per plan_exercise_id + date).",
+        "description": "Payload to record a completed exercise or set (idempotent per plan_exercise_id + date + set_no).",
         "example": {
           "date": "2026-12-16",
           "plan_exercise_id": "33333333-3333-3333-3333-333333333333",
@@ -2947,6 +3094,18 @@
             "type": "string",
             "format": "uuid",
             "title": "Plan Exercise Id"
+          },
+          "exercise_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exercise Id"
           },
           "date": {
             "type": "string",

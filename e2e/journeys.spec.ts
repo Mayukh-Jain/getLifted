@@ -184,6 +184,33 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     }
     expect(trainingDays).toBe(5);
     expect(restDays).toBe(2);
+    await page.getByRole("link", {name: "Home"}).click();
+    await expect(page.getByRole("heading", {name: "Daily nutrition"})).toBeVisible();
+    await expectNoAxeViolations(page, "Home");
+    const preview = page.getByRole("navigation", { name: "Preview your week" });
+    await preview.getByRole("button").nth(1).click();
+    await expect(preview.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+    await page.locator(".start-link").click();
+    await expect(page).toHaveURL(/day=1/);
+    await page.getByRole("link", {name:"Home", exact:true}).click();
+    await expect(preview).toBeVisible();
+    for (const width of [320,360,390,430,768,1024,1440]) {
+      await page.setViewportSize({width,height:844});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+      expect(await preview.evaluate(nav => nav.scrollWidth <= nav.clientWidth)).toBeTruthy();
+    }
+    await page.getByRole("link", {name: /Settings/}).click();
+    await page.getByText("Edit fitness profile").click();
+    await page.getByLabel("Days per week").fill("3");
+    await page.getByRole("button",{name:"Save and update plan"}).click();
+    await expect(page.getByText(/Profile saved/)).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", {name:"Export records"}).click();
+    expect((await download).suggestedFilename()).toMatch(/^lifted-.*\.json$/);
+    await page.getByLabel("Appearance").selectOption("dark");
+    await page.getByRole("link",{name:"Home"}).click();
+    await expect(page.getByRole("heading",{name:"Daily nutrition"})).toBeVisible();
+    await expectNoAxeViolations(page,"Home in dark mode");
   });
 
   test("2) User ticks every exercise for today, sees full progress ring + single confetti, surviving reload", async ({
@@ -195,6 +222,12 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await completeOnboarding(page, { email, daysPerWeek: 4, diet: "Any" });
     await expectNoAxeViolations(page, "Plan screen before ticks");
 
+    await page.getByText(/Track individual sets/).first().click();
+    await page.getByRole("button", {name: /Save set 1 of/}).first().click();
+    await expect(page.getByRole("button",{name: /Update set 1 of/})).toBeVisible();
+    await page.reload();
+    await page.getByText(/Track individual sets/).first().click();
+    await expect(page.getByRole("button",{name: /Update set 1 of/})).toBeVisible();
     const checkboxes = page.getByRole("checkbox");
     const total = await checkboxes.count();
     expect(total).toBeGreaterThanOrEqual(4);
@@ -255,7 +288,7 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await completeOnboarding(page, { email, daysPerWeek: 3, diet: "Veg" });
 
     // Record initial calories remaining on Eat screen
-    await page.getByRole("link", { name: "Eat" }).click();
+    await page.getByRole("link", { name: "Meals" }).click();
     await expect(page).toHaveURL(/\/eat$/);
     const kcalHeading = page.getByRole("heading", { level: 1 });
     await expect(kcalHeading).toContainText(/kcal left/i);
@@ -266,7 +299,8 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     expect(beforeKcal).toBeGreaterThan(500);
 
     // Navigate to Log screen and run axe
-    await page.getByRole("link", { name: "Log" }).click();
+    await page.getByRole("button", { name: "Log", exact: true }).click();
+    await page.getByRole("link", { name: "Scan a meal" }).click();
     await expect(page).toHaveURL(/\/log$/);
     await expectNoAxeViolations(page, "Log screen");
 
@@ -310,5 +344,10 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     const afterText = (await kcalHeading.textContent()) ?? "";
     const afterKcal = Number(afterText.match(/(\d+)/)?.[1] ?? "0");
     expect(beforeKcal - afterKcal).toBeGreaterThanOrEqual(400);
+    await page.getByRole("link",{name:"Edit",exact:true}).first().click();
+    await page.getByRole("textbox",{name:"Short description"}).fill("Updated lunch");
+    await page.getByRole("button",{name:"Save meal"}).click();
+    await expect(page.getByText("Updated lunch")).toBeVisible();
+    await expect(page.getByRole("link",{name:"Repeat today"})).toHaveCount(1);
   });
 });

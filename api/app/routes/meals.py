@@ -30,6 +30,7 @@ from app.services.meal_analyze_service import analyze_meal_photo
 from app.services.meal_service import (
     create_user_meal,
     delete_user_meal,
+    erase_photo,
     get_meal_alternatives,
     get_meal_recommendations,
     get_signed_meal_photo_url,
@@ -277,6 +278,41 @@ def create_meal(
     )
 
 
+@router.put("/meals/{meal_id}", response_model=MealLogResponse, summary="Update a confirmed meal")
+def update_meal(
+    meal_id: uuid.UUID,
+    request: Request,
+    payload: MealLogCreateRequest,
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    meal_repo: Annotated[MealRepository, Depends(get_meal_repo)],
+    storage_client: Annotated[StorageClient, Depends(get_storage_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> MealLogResponse:
+    """Compute nutrition from the foods table and persist a confirmed meal log."""
+    return create_user_meal(
+        meal_repo,
+        user_id,
+        payload,
+        replace_id=meal_id,
+        storage_client=storage_client,
+        bearer_token=_extract_bearer_token(request),
+        signed_url_ttl_seconds=settings.signed_url_ttl_seconds,
+    )
+
+
+@router.delete("/meals/photo", status_code=204, dependencies=[Depends(enforce_auth_rate_limit)])
+def delete_photo(
+    request: Request,
+    path: Annotated[str, Query(min_length=1, max_length=256)],
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    meal_repo: Annotated[MealRepository, Depends(get_meal_repo)],
+    storage_client: Annotated[StorageClient, Depends(get_storage_client)],
+) -> Response:
+    """Erase one private photo without removing nutrition logs."""
+    erase_photo(meal_repo, storage_client, user_id, path, _extract_bearer_token(request))
+    return Response(status_code=204)
+
+
 @router.delete(
     "/meals/{meal_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -313,6 +349,7 @@ async def analyze_meal(
     request: Request,
     image: Annotated[UploadFile, File(description="Meal photo (JPEG, PNG, or WebP, max 6 MB).")],
     description: Annotated[str, Form(max_length=300)] = "",
+    store_photo: Annotated[bool, Form()] = False,
     user_id: uuid.UUID = Depends(get_current_user_id),
     vision_client: VisionClient = Depends(get_vision_client),
     storage_client: StorageClient = Depends(get_storage_client),
@@ -326,6 +363,7 @@ async def analyze_meal(
         user_id=user_id,
         bearer_token=_extract_bearer_token(request),
         raw_image_bytes=raw_bytes,
+        store_photo=store_photo,
         content_type=image.content_type,
         description=description,
         vision_client=vision_client,

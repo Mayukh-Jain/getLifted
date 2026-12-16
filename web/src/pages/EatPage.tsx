@@ -1,3 +1,4 @@
+import { MealHistory } from "../components/MealHistory";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import type {
@@ -25,9 +26,7 @@ const DIET_CHIPS: ReadonlyArray<{ value: DietType; label: string }> = [
   { value: "any", label: "Any" },
 ];
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+import { todayIso } from "../lib/calendar";
 
 function roundHalfServing(raw: number): number {
   const clamped = Math.max(0.5, Math.min(4.0, raw));
@@ -100,6 +99,7 @@ export function EatPage() {
     const errorMsg =
       targetsQuery.error?.message ?? recsQuery.error?.message ?? "Could not load meals.";
     return (
+      <>
       <Card variant="coral">
         <h1 className="text-xl font-extrabold text-ink">Could not load meals</h1>
         <p className="mt-2 text-sm font-semibold text-ink">{errorMsg}</p>
@@ -115,6 +115,8 @@ export function EatPage() {
           </Button>
         </div>
       </Card>
+      <MealHistory targets={targetsQuery.data}/>
+      </>
     );
   }
 
@@ -123,6 +125,7 @@ export function EatPage() {
 
   if (!targets || recommendations.length === 0) {
     return (
+      <>
       <Card variant="white">
         <span className="inline-flex rounded-full bg-coral px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
           Eat
@@ -144,6 +147,8 @@ export function EatPage() {
           </Button>
         </div>
       </Card>
+      <MealHistory targets={targetsQuery.data}/>
+      </>
     );
   }
 
@@ -282,7 +287,7 @@ export function EatPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card variant="white" className="p-5">
+      <Card variant="white" className="p-5 scoreboard meal-board">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
             <span className="inline-flex rounded-full bg-coral px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
@@ -308,6 +313,7 @@ export function EatPage() {
         </div>
       </Card>
 
+      <MealHistory targets={targets}/>
       <div role="group" aria-label="Diet filter" className="flex flex-wrap gap-2">
         {DIET_CHIPS.map((chip) => (
           <Chip

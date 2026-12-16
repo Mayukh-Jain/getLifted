@@ -60,11 +60,11 @@ def test_user_owned_foreign_keys_cascade_on_delete() -> None:
 
 
 def test_alembic_script_directory_loads_head_revision() -> None:
-    """Alembic configuration resolves 0003_private_storage_rls cleanly."""
+    """Alembic configuration resolves 0004_workout_sets cleanly."""
     cfg = Config(str(ALEMBIC_INI))
     cfg.set_main_option("script_location", str(REPO_ROOT / "api" / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_current_head() == "0003_private_storage_rls"
+    assert script.get_current_head() == "0004_workout_sets"
 
 
 def test_alembic_offline_sql_renders_cleanly(capsys: pytest.CaptureFixture[str]) -> None:

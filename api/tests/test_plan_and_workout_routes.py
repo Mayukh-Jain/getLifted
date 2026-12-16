@@ -229,6 +229,7 @@ class FakeWorkoutRepository:
                 existing.user_id == user_id
                 and existing.plan_exercise_id == payload.plan_exercise_id
                 and existing.date == payload.date
+                and existing.set_no == payload.set_no
             ):
                 updated = WorkoutLogResponse(
                     id=existing.id,
@@ -438,7 +439,7 @@ def test_logging_same_exercise_twice_on_day_is_idempotent(
 
     second = client.post(
         "/api/v1/workout-logs",
-        json={"plan_exercise_id": plan_ex_id, "date": log_date, "set_no": 3, "reps": 10, "weight_kg": 65.0},
+        json={"plan_exercise_id": plan_ex_id, "date": log_date, "set_no": 1, "reps": 10, "weight_kg": 65.0},
         headers=headers,
     )
     assert second.status_code == 200
@@ -454,6 +455,15 @@ def test_logging_same_exercise_twice_on_day_is_idempotent(
     assert logs_res.status_code == 200
     assert len(logs_res.json()) == 1
     assert logs_res.json()[0]["plan_exercise_id"] == plan_ex_id
+
+    extra = client.post(
+        "/api/v1/workout-logs",
+        json={"plan_exercise_id": plan_ex_id, "date": log_date, "set_no": 2, "reps": 6, "weight_kg": 70},
+        headers=headers,
+    )
+    assert extra.status_code == 200
+    assert extra.json()["id"] != first.json()["id"]
+    assert len(workout_repo.workout_logs) == 2
 
 
 def test_weights_and_progress_streak_across_rest_days(
@@ -575,3 +585,14 @@ def test_last_logged_weights_suggests_increase_only_when_every_set_hits_rep_max(
     assert by_id[ex_hit["exercise_id"]]["hit_top_rep_range"] is True
     assert by_id[ex_hit["exercise_id"]]["rep_max"] == ex_hit["rep_max"]
     assert by_id[ex_missed["exercise_id"]]["hit_top_rep_range"] is False
+
+
+def test_partial_exercise_does_not_trigger_progression() -> None:
+    from app.repositories.workout import build_last_logged_weights
+
+    exercise = uuid.uuid4()
+    day = date(2026, 12, 14)
+    row = (exercise, "Row", "back", day, 10, 40.0, 8, 10)
+    expected = {(exercise, day): 3}
+    assert not build_last_logged_weights([row], expected)[0].hit_top_rep_range
+    assert build_last_logged_weights([row] * 3, expected)[0].hit_top_rep_range

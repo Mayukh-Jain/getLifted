@@ -56,7 +56,9 @@ export function PrivacyPage() {
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
           When you upload a meal photo on the Log screen, Lifted strips EXIF camera and GPS
           location metadata, resizes the image, and sends the cleaned image to Google
-          Gemini (Vision API) strictly to estimate dish names and servings. Database
+          Gemini (Vision API) strictly to estimate dish names and servings. On the Log screen,
+          photo storage is off by default. If you opt in, the image is stored at analysis time,
+          even if you discard the draft. To erase an image, choose Delete stored photo before deleting the meal. Removing a meal alone does not erase its stored image. Database
           records, login sessions, and private meal photos are hosted in Supabase under
           row-level security so other users cannot view or access your data.
         </p>

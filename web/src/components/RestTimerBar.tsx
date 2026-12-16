@@ -4,6 +4,7 @@ import { Button, MOTION } from "../ui";
 export interface RestTimerBarProps {
   remainingSeconds: number | null;
   onSkip: () => void;
+  clock?: { paused: boolean; toggle: () => void; adjust: (seconds: number) => void };
 }
 
 function formatClock(totalSeconds: number): string {
@@ -12,7 +13,7 @@ function formatClock(totalSeconds: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
-export function RestTimerBar({ remainingSeconds, onSkip }: RestTimerBarProps) {
+export function RestTimerBar({ remainingSeconds, onSkip, clock }: RestTimerBarProps) {
   const active = remainingSeconds !== null && remainingSeconds > 0;
 
   return (
@@ -25,7 +26,7 @@ export function RestTimerBar({ remainingSeconds, onSkip }: RestTimerBarProps) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 10 }}
           transition={{ duration: MOTION.toastDuration, ease: "easeOut" }}
-          className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-ink/15 bg-ink px-4 py-3 text-white shadow-sm"
+          className="sticky top-2 z-10 flex flex-wrap items-center justify-between gap-1 rounded-[24px] border-2 border-ink/15 bg-ink px-4 py-3 text-white shadow-sm"
         >
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-lime">Rest timer</p>
@@ -34,6 +35,11 @@ export function RestTimerBar({ remainingSeconds, onSkip }: RestTimerBarProps) {
             </p>
           </div>
 
+          {clock && <div className="flex gap-1">
+            <button className="size-11" onClick={() => clock.adjust(-15)}>−15s</button>
+            <button className="min-h-11 px-1" onClick={clock.toggle}>{clock.paused ? "Resume" : "Pause"}</button>
+            <button className="size-11" onClick={() => clock.adjust(15)}>+15s</button>
+          </div>}
           <Button
             variant="accent"
             onClick={onSkip}

@@ -328,6 +328,7 @@ def test_meal_analyze_and_image_processing_branches() -> None:
             content_type="image/jpeg",
             description="lunch",
             vision_client=FakeVisionClient(),
+            store_photo=True,
             storage_client=_FailingStorageClient(fail_upload=True),
             meal_repo=meal_repo,
             rate_limiter=_PassRateLimiter(),
@@ -342,10 +343,12 @@ def test_meal_analyze_and_image_processing_branches() -> None:
         content_type="image/jpeg",
         description="roti",
         vision_client=FakeVisionClient(),
+        store_photo=True,
         storage_client=_FailingStorageClient(fail_sign=True),
         meal_repo=meal_repo,
         rate_limiter=_PassRateLimiter(),
     )
+    assert res.photo_path is not None
     assert res.photo_url is None
 
 

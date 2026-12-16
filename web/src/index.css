@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./studio.css";
 
 @theme {
   --color-canvas: #F4F1FF;
@@ -44,3 +45,38 @@
     outline-offset: 2px;
   }
 }
+
+.dock { padding-bottom: env(safe-area-inset-bottom) }
+.field { display:block; width:100%; border:1px solid #1b143355; border-radius:14px; min-height:48px; padding:10px; background:white; color:#1b1433 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration:0s !important; animation-duration:0s !important; }
+}
+
+/* Keep saturated cards and controls on their original high-contrast palette. */
+:root[data-theme="dark"] {
+  --night-bg: #151128;
+  --night-surface: #261e40;
+  --night-ink: #f4f1ff;
+  --night-link: #c6bdff;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --night-bg: #151128;
+    --night-surface: #261e40;
+    --night-ink: #f4f1ff;
+    --night-link: #c6bdff;
+    color-scheme: dark;
+  }
+}
+body, html { background:var(--night-bg,#f4f1ff); color:var(--night-ink,#1b1433) }
+.bg-white, .field { background-color:var(--night-surface,#fff); color:var(--night-ink,#1b1433) }
+.bg-canvas { background-color:var(--night-bg,#f4f1ff); color:var(--night-ink,#1b1433) }
+:where(.bg-white, .bg-canvas, header, footer, main) :is(.text-ink, [class*="text-ink/"]):not([class*="bg-"]) {
+  color:var(--night-ink,#1b1433);
+}
+.text-violet:not(.bg-lime) {color:var(--night-link,#5b3df5)}
+:is(.bg-lime,.bg-sky,.bg-coral,[class*="bg-white/"]) {color:#1b1433}
+:is(.bg-lime,.bg-sky,.bg-coral) :is(.text-ink,[class*="text-ink/"]):not([class*="bg-"]) {color:#1b1433}
+:is(.bg-lime,.bg-sky,.bg-coral) .text-violet {color:#4823d5}
+.field {border-color:currentColor}

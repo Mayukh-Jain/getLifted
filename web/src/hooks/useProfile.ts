@@ -45,6 +45,9 @@ export function useCreateProfile() {
     onSuccess: (bundle) => {
       queryClient.setQueryData(profileQueryKey(user?.id), bundle);
       queryClient.setQueryData(["plan", user?.id], bundle.plan);
+      queryClient.setQueryData(["targets", user?.id], bundle.targets);
+      void queryClient.invalidateQueries({ queryKey: ["progress", user?.id] });
+      void queryClient.invalidateQueries({ queryKey: ["recommendations", user?.id] });
     },
   });
 }
@@ -58,6 +61,9 @@ export function useUpdateProfile() {
     onSuccess: (bundle) => {
       queryClient.setQueryData(profileQueryKey(user?.id), bundle);
       queryClient.setQueryData(["plan", user?.id], bundle.plan);
+      queryClient.setQueryData(["targets", user?.id], bundle.targets);
+      void queryClient.invalidateQueries({ queryKey: ["progress", user?.id] });
+      void queryClient.invalidateQueries({ queryKey: ["recommendations", user?.id] });
     },
   });
 }

@@ -1,5 +1,8 @@
+import { ErasePhoto } from "../components/ErasePhoto";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import type { MealLogResponse } from "../api/client";
+import { useMeals } from "../hooks/useMeals";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import type { FoodAlternativeResponse, MealSlot } from "../api/client";
 import { useAnalyzeMeal, useCreateMeal, useFoodSearch } from "../hooks";
 import { compressImageUnderLimit } from "../lib/imageCompression";
@@ -25,27 +28,53 @@ const SLOT_OPTIONS: ReadonlyArray<{ value: MealSlot; label: string }> = [
   { value: "dinner", label: "Dinner" },
 ];
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+import { todayIso } from "../lib/calendar";
 
 function roundOne(val: number): number {
   return Math.round(val * 10) / 10;
 }
 
 export function LogPage() {
+  const [params] = useSearchParams();
+  const id = params.get("edit") ?? params.get("repeat");
+  const date = params.get("date");
+  if (id && date) return <LoadMeal key={id} date={date} id={id} editing={params.has("edit")}/>;
+  return <MealDraft/>;
+}
+
+function LoadMeal({date,id,editing}: {date:string; id:string; editing:boolean}) {
+  const history = useMeals(date);
+  if (history.isPending) return <p role="status">Loading entry…</p>;
+  if (history.isError) return <Button onClick={() => void history.refetch()}>Retry loading meal</Button>;
+  const meal = history.data.find(row => row.id === id);
+  if (!meal) return <p role="alert">Meal unavailable. Return to Meals to select another entry.</p>;
+  return <MealDraft initial={meal} editing={editing}/>;
+}
+
+function draftItems(meal?: MealLogResponse): DraftMealItem[] {
+  return (meal?.items ?? []).map((item,index) => ({
+    localId: String(index), matched:true, foodId:item.food_id, name:item.name,
+    serving:item.serving, servings:item.servings, baseKcal:item.kcal/item.servings,
+    baseProteinG:item.protein_g/item.servings, baseCarbsG:item.carbs_g/item.servings,
+    baseFatG:item.fat_g/item.servings,
+  }));
+}
+
+function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:boolean}) {
   const navigate = useNavigate();
-  const today = todayIso();
+  const today = editing && initial ? initial.date : todayIso();
 
   const analyzeMeal = useAnalyzeMeal();
   const createMeal = useCreateMeal(today);
 
+  const [storePhoto,setStorePhoto] = useState(false);
+  const [analyzed,setAnalyzed] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
-  const [photoPath, setPhotoPath] = useState<string | null>(null);
-  const [slot, setSlot] = useState<MealSlot>("lunch");
-  const [items, setItems] = useState<DraftMealItem[]>([]);
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [photoPath, setPhotoPath] = useState<string | null>(editing ? initial?.photo_path ?? null : null);
+  const [slot, setSlot] = useState<MealSlot>(initial?.slot ?? "lunch");
+  const [items, setItems] = useState<DraftMealItem[]>(() => draftItems(initial));
   const [searchQuery, setSearchQuery] = useState("");
   const [replacingLocalId, setReplacingLocalId] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
@@ -72,6 +101,8 @@ export function LogPage() {
     setErrorToast(null);
     setPhotoPath(null);
     setSelectedFile(file);
+    setStorePhoto(false);
+    setAnalyzed(false);
   };
 
   const handleAnalyze = async () => {
@@ -96,9 +127,11 @@ export function LogPage() {
     try {
       const result = await analyzeMeal.mutateAsync({
         image: uploadFile,
+        storePhoto,
         description: description.trim(),
       });
       setPhotoPath(result.photo_path);
+      setAnalyzed(true);
       const mapped: DraftMealItem[] = result.items.map((item, idx) => {
         const s = item.servings > 0 ? item.servings : 1;
         return {
@@ -116,7 +149,7 @@ export function LogPage() {
           baseFatG: item.fat_g !== null && item.fat_g !== undefined ? item.fat_g / s : 0,
         };
       });
-      setItems(mapped);
+      setItems(previous => [...previous, ...mapped]);
     } catch {
       setErrorToast({
         title: "Could not read your photo",
@@ -196,6 +229,7 @@ export function LogPage() {
 
     try {
       await createMeal.mutateAsync({
+        replaceId: editing ? initial?.id : undefined,
         payload: {
           date: today,
           slot,
@@ -237,32 +271,44 @@ export function LogPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card variant="white" className="p-5">
+      <Card variant="white" className="p-5 capture">
         <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
           Photo + Note
         </span>
         <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink">
-          Log a meal
+          {editing ? `Edit meal · ${today}` : "Log a meal"}
         </h1>
         <p className="mt-1 text-sm font-semibold text-ink/80">
-          Snap a photo or search foods below. Nothing is saved until you press Save meal.
+          Analysis sends your photo to Gemini to estimate portions. Lifted does not keep the image by default. Review foods before saving.
         </p>
 
         <div className="mt-4 flex flex-col gap-3">
-          <div>
-            <label htmlFor="meal-photo-input" className="block text-sm font-bold text-ink">
-              Meal photo
+          <div className="camera-controls">
+            <label className="camera-target">
+              <svg width="84" height="66" viewBox="0 0 100 80" aria-hidden="true" fill="none" stroke="#1b1433" strokeWidth="3" strokeLinejoin="round">
+                <g transform="rotate(-9 50 40)">
+                  <path fill="#1b1433" d="M12 26H32L37 16H62L67 26H90V69H12Z"/>
+                  <path fill="#ff9b82" d="M9 21H29L34 11H59L64 21H87V64H9Z"/>
+                  <circle cx="47" cy="43" r="18" fill="#fff"/><circle cx="47" cy="43" r="12" fill="#5b3df5"/>
+                  <circle cx="43" cy="39" r="4" fill="#fff" stroke="none"/>
+                  <path d="M16 29h11M72 29h7" strokeWidth="5"/>
+                </g>
+                <path d="M77 10V1M84 12L92 5M88 17H99"/>
+              </svg>
+              <span>Meal photo</span>
+              <input disabled={isAnalyzing || !!photoPath} id="meal-photo-input" type="file"
+                accept="image/*" capture="environment" onChange={handleFileChange}/>
             </label>
-            <input
-              id="meal-photo-input"
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleFileChange}
-              className="mt-1 block min-h-[44px] w-full rounded-2xl border-2 border-dashed border-ink/25 bg-canvas px-3 py-2.5 text-sm font-bold text-ink file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-white"
-            />
+            <label className="gallery-target">Choose from gallery
+              <input disabled={isAnalyzing || !!photoPath} type="file" accept="image/*" onChange={handleFileChange}/>
+            </label>
           </div>
-
+          {photoPath && <ErasePhoto path={photoPath} onErased={() => {setPhotoPath(null); setStorePhoto(false);}}/>}
+          {previewUrl && !analyzed && <label className="flex min-h-11 items-center gap-3 text-sm">
+            <input type="checkbox" checked={storePhoto} disabled={isAnalyzing} onChange={e => setStorePhoto(e.target.checked)}/>
+            Store photo privately during analysis, even if I leave without saving.
+          </label>}
+          {previewUrl && !photoPath && <button type="button" className="min-h-11 font-bold" onClick={() => {setSelectedFile(null); setPhotoPath(null);}} disabled={analyzeMeal.isPending || compressing}>Remove from draft</button>}
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -289,7 +335,7 @@ export function LogPage() {
           <Button
             variant="primary"
             fullWidth
-            disabled={!selectedFile || isAnalyzing}
+            disabled={!selectedFile || isAnalyzing || analyzed}
             loading={isAnalyzing}
             onClick={() => void handleAnalyze()}
           >
@@ -403,6 +449,7 @@ export function LogPage() {
             Search foods
           </label>
           <input
+            autoFocus={new URLSearchParams(window.location.search).has("manual")}
             id="log-food-search"
             type="search"
             placeholder="Search roti, dal, paneer, eggs…"
@@ -503,7 +550,7 @@ export function LogPage() {
             variant="accent"
             size="lg"
             fullWidth
-            disabled={matchedItems.length === 0 || createMeal.isPending}
+            disabled={matchedItems.length === 0 || createMeal.isPending || isAnalyzing}
             loading={createMeal.isPending}
             onClick={() => void handleSaveMeal()}
           >

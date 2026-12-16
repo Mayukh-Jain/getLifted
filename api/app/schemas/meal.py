@@ -70,7 +70,7 @@ class MealAnalyzeResponse(BaseModel):
     )
 
     estimate: bool = True
-    photo_path: str
+    photo_path: str | None
     photo_url: str | None = None
     description: str
     items: list[AnalyzedMealItem]

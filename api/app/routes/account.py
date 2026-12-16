@@ -52,3 +52,14 @@ def delete_account(
     limiter = cast(SlidingWindowRateLimiter, request.app.state.auth_rate_limiter)
     limiter.clear_key(str(user_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/account/export", dependencies=[Depends(enforce_auth_rate_limit)])
+def export_account(
+    response: Response,
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    repo: Annotated[AccountRepository, Depends(get_account_repo)],
+) -> dict[str, list[dict[str, object]]]:
+    """Export the authenticated user's fitness records."""
+    response.headers["Cache-Control"] = "private, no-store"
+    return repo.export_records(user_id)

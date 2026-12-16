@@ -61,6 +61,11 @@ class FakeMealRepository:
 
     def __init__(self, foods: list[FoodCatalogItem]) -> None:
         self._foods = foods
+        self.cleared: list[str] = []
+
+    def clear_photo(self, user_id: uuid.UUID, path: str) -> None:
+        assert path.startswith(f"{user_id}/")
+        self.cleared.append(path)
 
     def list_foods(self) -> list[FoodCatalogItem]:
         return list(self._foods)
@@ -174,6 +179,19 @@ def test_rejects_missing_auth_oversize_wrong_type_and_long_description() -> None
     assert long_desc.status_code == 422
 
 
+def test_analysis_without_storage() -> None:
+    client, storage = _build_test_client(FakeVisionClient())
+    result = client.post(
+        "/api/v1/meals/analyze",
+        files={"image": ("photo.jpg", _make_jpeg_with_exif(300, 200), "image/jpeg")},
+        headers={"Authorization": f"Bearer {_make_token(uuid.uuid4())}"},
+    )
+    assert result.status_code == 200
+    assert result.json()["photo_path"] is None
+    assert result.json()["photo_url"] is None
+    assert not storage.objects
+
+
 def test_strips_exif_downscales_and_stores_private_jpg() -> None:
     """Uploaded image is downscaled to <=1280px, stripped of EXIF, and saved as {user_id}/{uuid}.jpg."""
     user_id = uuid.uuid4()
@@ -187,7 +205,7 @@ def test_strips_exif_downscales_and_stores_private_jpg() -> None:
     res = client.post(
         "/api/v1/meals/analyze",
         files={"image": ("photo.jpg", source_bytes, "image/jpeg")},
-        data={"description": "2 rotis and dal"},
+        data={"description": "2 rotis and dal", "store_photo": "true"},
         headers=headers,
     )
     assert res.status_code == 200
@@ -359,3 +377,17 @@ def test_gemini_vision_client_parses_strict_json_and_rejects_bad_json() -> None:
     estimates = gemini.analyze(_make_jpeg_with_exif(300, 300), "2 rotis")
     assert estimates[0].name == "Roti (Whole Wheat)"
     assert estimates[0].estimated_servings == 2.0
+
+
+def test_erase_only_one_owned_photo() -> None:
+    client, storage = _build_test_client(FakeVisionClient())
+    owner = uuid.uuid4()
+    headers = {"Authorization": f"Bearer {_make_token(owner)}"}
+    first = f"{owner}/first.jpg"
+    second = f"{owner}/second.jpg"
+    other = f"{uuid.uuid4()}/other.jpg"
+    storage.objects.update({first: b"1", second: b"2", other: b"3"})
+    url = "/api/v1/meals/photo"
+    assert client.delete(url, params={"path": other}, headers=headers).status_code == 403
+    assert client.delete(url, params={"path": first}, headers=headers).status_code == 204
+    assert storage.objects == {second: b"2", other: b"3"}

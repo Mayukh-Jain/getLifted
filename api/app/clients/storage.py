@@ -69,6 +69,9 @@ class StorageClient(Protocol):
     ) -> str:
         """Return a short-lived signed URL for a user-owned private object."""
 
+    def delete_photo(self, user_id: uuid.UUID, path: str, bearer_token: str) -> None:
+        """Remove exactly one validated meal photo from the owner's folder."""
+
     def delete_user_objects(
         self,
         user_id: uuid.UUID,
@@ -160,6 +163,10 @@ class SupabaseStorageClient:
             return signed_relative
         return f"{self._supabase_url}/storage/v1{signed_relative}"
 
+    def delete_photo(self, user_id: uuid.UUID, path: str, bearer_token: str) -> None:
+        target = validate_user_object_path(user_id, path)
+        self._delete_paths([target], bearer_token)
+
     def delete_user_objects(
         self,
         user_id: uuid.UUID,
@@ -205,9 +212,11 @@ class SupabaseStorageClient:
         if not targets:
             return 0
 
+        return self._delete_paths(sorted(targets), bearer_token)
+
+    def _delete_paths(self, target_list: list[str], bearer_token: str) -> int:
         delete_url = f"{self._supabase_url}/storage/v1/object/{self._bucket}"
         del_headers = self._headers(bearer_token, content_type="application/json")
-        target_list = sorted(targets)
         try:
             if self._http_client is not None:
                 del_resp = self._http_client.request(
@@ -263,6 +272,9 @@ class FakeStorageClient:
         bounded_ttl = max(10, min(expires_in, 300))
         sig = uuid.uuid4().hex
         return f"https://storage.local/signed/{clean_path}?token={sig}&expires_in={bounded_ttl}"
+
+    def delete_photo(self, user_id: uuid.UUID, path: str, bearer_token: str) -> None:
+        self.objects.pop(validate_user_object_path(user_id, path), None)
 
     def delete_user_objects(
         self,

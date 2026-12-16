@@ -127,7 +127,7 @@ export interface paths {
         put?: never;
         /**
          * Log a completed exercise or set
-         * @description Record a completed exercise or set idempotently for (plan_exercise_id, date).
+         * @description Record a completed exercise or set idempotently for (plan_exercise_id, date, set_no).
          */
         post: operations["create_workout_log_api_v1_workout_logs_post"];
         delete?: never;
@@ -308,13 +308,37 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /**
+         * Update a confirmed meal
+         * @description Compute nutrition from the foods table and persist a confirmed meal log.
+         */
+        put: operations["update_meal_api_v1_meals__meal_id__put"];
         post?: never;
         /**
          * Delete a logged meal
          * @description Delete a user-owned meal log (undo).
          */
         delete: operations["delete_meal_api_v1_meals__meal_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meals/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Photo
+         * @description Erase one private photo without removing nutrition logs.
+         */
+        delete: operations["delete_photo_api_v1_meals_photo_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -355,6 +379,26 @@ export interface paths {
          * @description Delete profile, plans, logs, meals, weights, targets, and all private photos.
          */
         delete: operations["delete_account_api_v1_account_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Account
+         * @description Export the authenticated user's fitness records.
+         */
+        get: operations["export_account_api_v1_account_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -402,6 +446,11 @@ export interface components {
              * @default
              */
             description: string;
+            /**
+             * Store Photo
+             * @default false
+             */
+            store_photo: boolean;
         };
         /**
          * DayKind
@@ -555,7 +604,7 @@ export interface components {
              */
             estimate: boolean;
             /** Photo Path */
-            photo_path: string;
+            photo_path: string | null;
             /** Photo Url */
             photo_url?: string | null;
             /** Description */
@@ -1093,7 +1142,7 @@ export interface components {
         };
         /**
          * WorkoutLogCreateRequest
-         * @description Payload to record a completed exercise or set (idempotent per plan_exercise_id + date).
+         * @description Payload to record a completed exercise or set (idempotent per plan_exercise_id + date + set_no).
          * @example {
          *       "date": "2026-12-16",
          *       "plan_exercise_id": "33333333-3333-3333-3333-333333333333",
@@ -1143,6 +1192,8 @@ export interface components {
              * Format: uuid
              */
             plan_exercise_id: string;
+            /** Exercise Id */
+            exercise_id?: string | null;
             /**
              * Date
              * Format: date
@@ -2016,6 +2067,41 @@ export interface operations {
             };
         };
     };
+    update_meal_api_v1_meals__meal_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealLogCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealLogResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_meal_api_v1_meals__meal_id__delete: {
         parameters: {
             query?: never;
@@ -2051,6 +2137,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_photo_api_v1_meals_photo_delete: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -2173,6 +2288,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_account_api_v1_account_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            [key: string]: unknown;
+                        }[];
+                    };
                 };
             };
         };

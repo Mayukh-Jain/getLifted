@@ -94,7 +94,7 @@ def log_workout_set(
     user_id: uuid.UUID,
     payload: WorkoutLogCreateRequest,
 ) -> WorkoutLogResponse:
-    """Record a completed exercise or set idempotently per (plan_exercise_id, date)."""
+    """Record a completed exercise or set idempotently per (plan_exercise_id, date, set_no)."""
     if not repo.plan_exercise_exists_for_user(user_id, payload.plan_exercise_id):
         raise AppError(
             status_code=status.HTTP_404_NOT_FOUND,

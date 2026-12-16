@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { getSupabaseClient } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import type { ProfileCreateRequest } from "../api/client";
 import { useCreateProfile } from "../hooks/useProfile";
@@ -15,6 +16,7 @@ interface OnboardingDraft {
   age: string;
   sex: ProfileCreateRequest["sex"];
   goal: ProfileCreateRequest["goal"];
+  experience: NonNullable<ProfileCreateRequest["experience"]>;
   daysPerWeek: number;
   equipmentPreset: EquipmentPreset;
   injuries: InjuryOption[];
@@ -30,6 +32,7 @@ const DEFAULT_DRAFT: OnboardingDraft = {
   age: "26",
   sex: "male",
   goal: "fit",
+  experience: "intermediate",
   daysPerWeek: 4,
   equipmentPreset: "dumbbells",
   injuries: [],
@@ -136,6 +139,7 @@ export function SetupPage() {
 
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
+  const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<{
@@ -225,7 +229,7 @@ export function SetupPage() {
       equipment: equipmentTags,
       injuries: draft.injuries,
       diet: draft.diet,
-      experience: "intermediate",
+      experience: draft.experience ?? "intermediate",
     });
     if (typeof window !== "undefined") {
       window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
@@ -392,7 +396,7 @@ export function SetupPage() {
             </label>
             <input
               id="signin-password"
-              type="password"
+              type={visible ? "text" : "password"}
               autoComplete="current-password"
               value={password}
               onChange={(e) => {
@@ -403,6 +407,7 @@ export function SetupPage() {
               aria-describedby={stepErrors.password ? "signin-password-error" : undefined}
               className="mt-1 min-h-[44px] w-full rounded-2xl border-2 border-ink/20 bg-canvas px-4 py-2 text-base font-semibold text-ink"
             />
+            <button type="button" className="min-h-11 text-sm font-bold" onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"} password</button>
             {stepErrors.password ? (
               <p id="signin-password-error" role="alert" className="mt-1 text-xs font-bold text-ink">
                 {stepErrors.password}
@@ -413,6 +418,21 @@ export function SetupPage() {
           <Button type="submit" variant="primary" size="lg" fullWidth loading={submitting}>
             Sign in
           </Button>
+          <button className="min-h-11 font-bold underline" type="button" disabled={submitting} onClick={async () => {
+            if (!email.trim()) return setStatusBanner({tone:"warning",title:"Enter your email",text:"We’ll send a password recovery link."});
+            setSubmitting(true);
+            try {
+              const client = getSupabaseClient();
+              if (!client) throw new Error();
+              const {error} = await client.auth.resetPasswordForEmail(email.trim(), {redirectTo: window.location.origin + "/recover"});
+              if (error) throw error;
+              setStatusBanner({tone:"info", title:"Check your inbox",text:"If your account exists, you’ll receive a password recovery link."});
+            } catch {
+              setStatusBanner({tone:"warning",title:"Couldn’t request a link", text:"Check your email and try again."});
+            } finally {
+              setSubmitting(false);
+            }
+          }}>Forgot password?</button>
         </form>
 
         <div className="mt-3 flex flex-col gap-2">
@@ -458,13 +478,14 @@ export function SetupPage() {
       </div>
 
       {draft.step === 1 ? (
-        <Card variant="white">
-          <span className="inline-flex rounded-full bg-sky px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
-            About you
-          </span>
+        <Card variant="white" className="setup-sheet">
+          <div className="setup-banner">
+            <img src="/whistle.svg" alt=""/>
+            <span className="eyebrow">About you</span>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">
             Your body basics
           </h1>
+          </div>
           <p className="mt-1 text-sm font-semibold text-ink/80">
             We use this to calculate your daily calories and protein.
           </p>
@@ -475,7 +496,7 @@ export function SetupPage() {
               handleNext();
             }}
             noValidate
-            className="mt-5 flex flex-col gap-4"
+            className="measurements mt-5 flex flex-col gap-4"
           >
             <div>
               <label htmlFor="setup-height" className="block text-sm font-bold text-ink">
@@ -601,6 +622,11 @@ export function SetupPage() {
           <p className="mt-1 text-sm font-semibold text-ink/80">
             Choose what matters most right now and how often you can train.
           </p>
+          <label className="mt-4 block font-bold">Training experience
+            <select className="field" value={draft.experience ?? "intermediate"} onChange={event => setDraft({...draft, experience: event.target.value as OnboardingDraft["experience"]})}>
+              <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+            </select>
+          </label>
 
           <div className="mt-4 flex flex-col gap-3">
             {GOAL_CARDS.map((card) => {
@@ -686,7 +712,7 @@ export function SetupPage() {
             Gear, injuries &amp; food
           </h1>
           <p className="mt-1 text-sm font-semibold text-ink/80">
-            We only pick moves you have gear for and skip anything that hurts.
+            We use your gear and reported limitations to filter exercises. Skip any move that hurts.
           </p>
 
           <div className="mt-4 flex flex-col gap-5">
@@ -791,6 +817,12 @@ export function SetupPage() {
                 : "Sign in to your existing account and save your new weekly plan."}
           </p>
 
+          <div className="mt-4 rounded-2xl bg-canvas p-4">
+            <h2 className="font-bold">Your training preferences</h2>
+            <p>{GOAL_CARDS.find(card => card.value === draft.goal)?.title} · {draft.daysPerWeek} days a week</p>
+            <p>{describeSplit(draft.daysPerWeek)}</p>
+            <p>{EQUIPMENT_PRESETS.find(item => item.key === draft.equipmentPreset)?.label} · {draft.experience ?? "intermediate"}</p>
+          </div>
           {!isConfigured && !session ? (
             <div className="mt-4">
               <Toast
@@ -873,7 +905,7 @@ export function SetupPage() {
                   </label>
                   <input
                     id="setup-password"
-                    type="password"
+                    type={visible ? "text" : "password"}
                     autoComplete={authMode === "signup" ? "new-password" : "current-password"}
                     value={password}
                     onChange={(e) => {
@@ -884,7 +916,8 @@ export function SetupPage() {
                     aria-describedby={stepErrors.password ? "setup-password-error" : undefined}
                     className="mt-1 min-h-[44px] w-full rounded-2xl border-2 border-ink/20 bg-canvas px-4 py-2 text-base font-semibold text-ink"
                   />
-                  {stepErrors.password ? (
+                  <button type="button" className="min-h-11 text-sm font-bold" onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"} password</button>
+            {stepErrors.password ? (
                     <p
                       id="setup-password-error"
                       role="alert"

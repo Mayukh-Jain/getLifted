@@ -115,7 +115,7 @@ def create_workout_log(
     user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
     repo: Annotated[WorkoutRepository, Depends(get_workout_repo)],
 ) -> WorkoutLogResponse:
-    """Record a completed exercise or set idempotently for (plan_exercise_id, date)."""
+    """Record a completed exercise or set idempotently for (plan_exercise_id, date, set_no)."""
     return log_workout_set(repo, user_id, payload)
 
 

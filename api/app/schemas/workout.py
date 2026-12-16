@@ -12,7 +12,7 @@ def _today_utc() -> dt_date:
 
 
 class WorkoutLogCreateRequest(BaseModel):
-    """Payload to record a completed exercise or set (idempotent per plan_exercise_id + date)."""
+    """Payload to record a completed exercise or set (idempotent per plan_exercise_id + date + set_no)."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -39,6 +39,7 @@ class WorkoutLogResponse(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
     plan_exercise_id: uuid.UUID
+    exercise_id: uuid.UUID | None = None
     date: dt_date
     set_no: int
     reps: int

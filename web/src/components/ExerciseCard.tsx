@@ -8,6 +8,7 @@ export interface ExerciseCardProps {
   completed: boolean;
   initialReps: number;
   initialWeightKg: number;
+  locked?: boolean;
   swapping: boolean;
   onTick: (reps: number, weightKg: number) => void;
   onSwap: () => void;
@@ -24,6 +25,7 @@ export function ExerciseCard({
   initialReps,
   initialWeightKg,
   swapping,
+  locked,
   onTick,
   onSwap,
   onSaveDetails,
@@ -115,6 +117,7 @@ export function ExerciseCard({
             <Button
               variant="ghost"
               aria-label={`Swap ${exercise.name}`}
+              disabled={locked}
               loading={swapping}
               onClick={onSwap}
               className="shrink-0 px-3.5 text-xs"
@@ -145,6 +148,7 @@ export function ExerciseCard({
                 {exercise.instructions || "Control each rep through a full range of motion."}
               </p>
 
+              <p className="text-sm">Quick completion records one entry for the final set. Use Track individual sets to record each set instead.</p>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label

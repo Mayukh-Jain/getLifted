@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useRef } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { TAB_ITEMS, type TabKey } from "./tokens";
 
 export interface TabBarProps {
@@ -14,52 +15,33 @@ export function TabBar({
   fixed = false,
   ariaLabel = "Primary navigation",
 }: TabBarProps) {
-  const containerClasses = fixed
-    ? "fixed bottom-0 left-1/2 z-10 w-full max-w-[390px] -translate-x-1/2 border-t border-ink/10 bg-white/95 px-4 py-2 backdrop-blur-sm"
-    : "w-full rounded-[24px] border-2 border-ink/10 bg-white px-3 py-2 shadow-sm";
-
-  return (
-    <nav aria-label={ariaLabel} className={containerClasses}>
-      <ul className="grid grid-cols-3 gap-2">
-        {TAB_ITEMS.map((tab) => {
-          if (onSelect) {
-            const isActive = activeTab === tab.key;
-            return (
-              <li key={tab.key}>
-                <button
-                  type="button"
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => onSelect(tab.key)}
-                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-full text-sm font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-                    isActive
-                      ? "bg-violet text-white"
-                      : "text-ink hover:bg-canvas"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              </li>
-            );
-          }
-
-          return (
-            <li key={tab.key}>
-              <NavLink
-                to={tab.to}
-                className={({ isActive }) =>
-                  `flex min-h-[44px] w-full items-center justify-center rounded-full text-sm font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
-                    isActive
-                      ? "bg-violet text-white"
-                      : "text-ink hover:bg-canvas"
-                  }`
-                }
-              >
-                {tab.label}
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const paths = {
+    home: "M3 10L12 3l9 7v11h-6v-7H9v7H3Z",
+    plan: "M2 10v4m3-8v12m14-12v12m3-8v4M5 12h14",
+    log: "M12 4v16M4 12h16",
+    eat: "M4 3v6q4 5 8 0V3M8 3v18M20 21V3q-5 3-5 10h5",
+    progress: "M4 20v-6m8 6V9m8 11V4",
+  };
+  const base = "flex w-full min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold";
+  return <nav aria-label={ariaLabel} className={fixed ? "dock fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white" : ""}>
+    <ul className="mx-auto grid max-w-2xl grid-cols-5 py-2">
+      {TAB_ITEMS.map(tab => {
+        const content = <><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tab.key]} /></svg>{tab.label}</>;
+        return <li key={tab.key}>
+          {onSelect || tab.key === "log" ?
+            <button type="button" aria-haspopup={onSelect ? undefined : "dialog"} aria-current={activeTab === tab.key ? "page" : undefined}
+              className={`${base} ${tab.key === "log" ? "bg-violet text-white" : activeTab === tab.key ? "bg-canvas" : ""}`}
+              onClick={() => onSelect ? onSelect(tab.key) : dialog.current?.showModal()}>{content}</button> :
+            <NavLink end to={tab.to} className={({isActive}) => `${base} ${isActive ? "bg-canvas text-violet" : ""}`}>{content}</NavLink>}
+        </li>;
+      })}
+    </ul>
+    {!onSelect && <dialog onClick={event => {if (event.target === dialog.current && event.clientY < event.currentTarget.getBoundingClientRect().top) dialog.current.close();}} ref={dialog} aria-label="Quick log" className="m-auto mb-0 w-full max-w-lg rounded-t-3xl bg-white p-5 text-ink backdrop:bg-ink/50">
+      <div className="flex items-center justify-between"><h2 className="text-2xl font-bold">Quick log</h2>
+        <button className="p-3" onClick={() => dialog.current?.close()}>Close</button></div>
+      {([["/log", "Scan a meal"], ["/log?manual=1", "Search foods"], ["/progress?weight=1", "Log bodyweight"], ["/plan", "Log workout"]] as const).map(([to,label]) =>
+        <Link key={to} to={to} onClick={() => dialog.current?.close()} className="mt-2 block rounded-xl bg-canvas p-4 font-bold">{label}</Link>)}
+    </dialog>}
+  </nav>;
 }

@@ -1,3 +1,5 @@
+import { AccountTools } from "../components/AccountTools";
+import { ProfileEditor } from "../components/ProfileEditor";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -67,6 +69,8 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <ProfileEditor />
+      <AccountTools />
       <Card variant="coral" className="p-5">
         <h2 className="font-display text-xl font-extrabold text-ink">
           Delete account data

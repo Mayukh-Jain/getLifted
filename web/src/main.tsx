@@ -6,6 +6,8 @@ import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import "./index.css";
 
+document.documentElement.dataset.theme = localStorage.getItem("lifted.theme") ?? "system";
+
 const queryClient = new QueryClient();
 
 const rootElement = document.getElementById("root");
@@ -24,3 +26,9 @@ createRoot(rootElement).render(
     </QueryClientProvider>
   </StrictMode>
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}

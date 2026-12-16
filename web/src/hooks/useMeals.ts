@@ -19,6 +19,7 @@ export function useMeals(date?: string) {
 }
 
 export interface CreateMealVariables {
+  replaceId?: string;
   payload: MealLogCreateRequest;
   optimisticTotals: {
     kcal: number;
@@ -39,10 +40,11 @@ export function useCreateMeal(date?: string) {
   const queryKey = ["meals", user?.id, date ?? "today"] as const;
 
   return useMutation<MealLogResponse, ApiError, CreateMealVariables, MealMutationContext>({
-    mutationFn: ({ payload }) => api.createMeal(payload),
-    onMutate: async ({ payload, optimisticTotals }) => {
+    mutationFn: ({ payload, replaceId }) => api.createMeal(payload, replaceId),
+    onMutate: async ({ payload, optimisticTotals, replaceId }) => {
       await queryClient.cancelQueries({ queryKey });
       const previousMeals = queryClient.getQueryData<MealLogResponse[]>(queryKey);
+      if (replaceId) return {previousMeals};
       const tempId = `optimistic-${payload.slot}-${Date.now()}`;
 
       const optimisticRow: MealLogResponse = {
@@ -62,7 +64,7 @@ export function useCreateMeal(date?: string) {
       };
 
       queryClient.setQueryData<MealLogResponse[]>(queryKey, (prev) => [
-        ...(prev ?? []),
+        ...(prev ?? []).filter(row => row.id !== replaceId),
         optimisticRow,
       ]);
       return { previousMeals };
@@ -74,9 +76,10 @@ export function useCreateMeal(date?: string) {
     },
     onSuccess: (saved) => {
       queryClient.setQueryData<MealLogResponse[]>(queryKey, (prev) => {
-        const filtered = (prev ?? []).filter((m) => !m.id.startsWith("optimistic-"));
+        const filtered = (prev ?? []).filter((m) => m.id !== saved.id && !m.id.startsWith("optimistic-"));
         return [...filtered, saved];
       });
+      void queryClient.invalidateQueries({queryKey});
     },
   });
 }
@@ -109,6 +112,7 @@ export function useDeleteMeal(date?: string) {
 
 export interface AnalyzeMealVariables {
   image: File;
+  storePhoto?: boolean;
   description?: string;
 }
 
@@ -116,7 +120,7 @@ export function useAnalyzeMeal() {
   const { api } = useAuth();
 
   return useMutation<MealAnalyzeResponse, ApiError, AnalyzeMealVariables>({
-    mutationFn: ({ image, description }) => api.analyzeMeal(image, description),
+    mutationFn: ({ image, description, storePhoto }) => api.analyzeMeal(image, description, storePhoto),
   });
 }
 

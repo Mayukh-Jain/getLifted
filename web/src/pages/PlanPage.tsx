@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { DAY_TITLES, todayWeekdayIndex, addDaysIso, todayIso } from "../lib/calendar";
+import { SetLog } from "../components/SetLog";
+import { useRestClock } from "../hooks/useRestClock";
+import { useAuth } from "../lib/authContext";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { ExerciseCard } from "../components/ExerciseCard";
 import { FlameIcon } from "../components/FlameIcon";
 import { RestTimerBar } from "../components/RestTimerBar";
@@ -15,29 +19,6 @@ import { Button, Card, ProgressRing, Toast, triggerConfetti } from "../ui";
 
 const WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 const CELEBRATED_STORAGE_KEY = "getlifted.celebratedDays";
-
-const DAY_TITLES: Record<string, string> = {
-  full: "Full Body",
-  upper: "Upper Body",
-  lower: "Lower Body",
-  push: "Push Day",
-  pull: "Pull Day",
-  legs: "Leg Day",
-  rest: "Rest Day",
-};
-
-function todayWeekdayIndex(): number {
-  return (new Date().getDay() + 6) % 7;
-}
-
-function addDaysIso(isoDate: string, offsetDays: number): string {
-  const parts = isoDate.split("-").map(Number);
-  const year = parts[0] ?? 2026;
-  const month = (parts[1] ?? 1) - 1;
-  const day = parts[2] ?? 1;
-  const d = new Date(Date.UTC(year, month, day + offsetDays));
-  return d.toISOString().slice(0, 10);
-}
 
 function hasCelebratedDay(dayKey: string): boolean {
   if (typeof window === "undefined") return false;
@@ -64,6 +45,8 @@ function markCelebratedDay(dayKey: string): void {
 }
 
 export function PlanPage() {
+  const [params, setParams] = useSearchParams();
+  const [focusId, setFocusId] = useState<string>();
   const planQuery = usePlan();
   const plan = planQuery.data ?? null;
 
@@ -76,8 +59,12 @@ export function PlanPage() {
   const swapExercise = useSwapExercise();
   const regeneratePlan = useRegeneratePlan();
 
-  const [selectedWeekday, setSelectedWeekday] = useState<number>(() => todayWeekdayIndex());
-  const [restSeconds, setRestSeconds] = useState<number | null>(null);
+  const [selectedWeekday, setSelectedWeekday] = useState<number>(() => {
+    const requested = params.get("day");
+    return requested && /^[0-6]$/.test(requested) ? Number(requested) : todayWeekdayIndex();
+  });
+  const {user} = useAuth();
+  const clock = useRestClock("lifted.rest." + user?.id);
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "warning";
@@ -85,33 +72,18 @@ export function PlanPage() {
     description: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (restSeconds === null || restSeconds <= 0) {
-      return undefined;
-    }
-    const timerId = window.setInterval(() => {
-      setRestSeconds((prev) => {
-        if (prev === null || prev <= 1) {
-          return null;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => {
-      window.clearInterval(timerId);
-    };
-  }, [restSeconds]);
-
   const logsByExerciseAndDate = useMemo(() => {
     const map = new Map<string, { reps: number; weight_kg: number }>();
+    const required = new Map(plan?.days.flatMap(day => day.exercises.map(ex => [ex.id, ex.sets] as const)));
     for (const log of logsQuery.data ?? []) {
+      if (required.get(log.plan_exercise_id) !== log.set_no) continue;
       map.set(`${log.plan_exercise_id}:${log.date}`, {
         reps: log.reps,
         weight_kg: log.weight_kg,
       });
     }
     return map;
-  }, [logsQuery.data]);
+  }, [logsQuery.data, plan]);
 
   const lastWeightByExerciseId = useMemo(() => {
     const map = new Map<string, { reps: number; weight_kg: number }>();
@@ -160,10 +132,11 @@ export function PlanPage() {
             variant="accent"
             fullWidth
             loading={regeneratePlan.isPending}
-            onClick={() => void regeneratePlan.mutateAsync()}
+            onClick={() => regeneratePlan.mutate()}
           >
             Generate my plan
           </Button>
+          {regeneratePlan.error && <p role="alert">{regeneratePlan.error.message}</p>}
           <Link
             to="/progress"
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border-2 border-ink/20 bg-white px-5 text-sm font-extrabold text-ink transition-colors hover:bg-sky/40 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet"
@@ -182,7 +155,7 @@ export function PlanPage() {
   }
 
   const selectedDate = addDaysIso(plan.week_start, activeDay.weekday);
-  const isToday = activeDay.weekday === todayWeekdayIndex();
+  const isToday = selectedDate === todayIso();
   const workoutTitle = DAY_TITLES[activeDay.kind] ?? "Workout";
 
   const dayExercises = activeDay.exercises;
@@ -194,6 +167,10 @@ export function PlanPage() {
   const doneCount = completedIds.size;
   const totalCount = dayExercises.length;
 
+  const focused = params.has("active") && totalCount > 0;
+  const focus = dayExercises.find(ex => ex.id === focusId) ??
+    dayExercises.find(ex => !completedIds.has(ex.id)) ?? dayExercises[0];
+  const displayed = focused && focus ? [focus] : dayExercises;
   const handleCompleteExercise = async (
     planExerciseId: string,
     sets: number,
@@ -201,23 +178,12 @@ export function PlanPage() {
     weightKg: number,
     startRestTimer: boolean
   ) => {
+    const exercise = dayExercises.find(ex => ex.id === planExerciseId);
+    if (!exercise || logWorkout.isPending) return;
     const wasAlreadyDone = completedIds.has(planExerciseId);
     const willCompleteDay =
-      !wasAlreadyDone && totalCount > 0 && doneCount + 1 >= totalCount;
+      sets === exercise.sets && !wasAlreadyDone && totalCount > 0 && doneCount + 1 >= totalCount;
     const celebrationKey = `${plan.id}:${selectedDate}`;
-
-    if (willCompleteDay && !hasCelebratedDay(celebrationKey)) {
-      markCelebratedDay(celebrationKey);
-      triggerConfetti("workout_completed");
-      setFeedback({
-        tone: "success",
-        title: "Workout complete!",
-        description: "Every move is done for today. Great work!",
-      });
-      setRestSeconds(null);
-    } else if (startRestTimer) {
-      setRestSeconds(90);
-    }
 
     try {
       await logWorkout.mutateAsync({
@@ -227,6 +193,22 @@ export function PlanPage() {
         reps,
         weight_kg: weightKg,
       });
+      if (sets === exercise.sets && focused) {
+        setFocusId(dayExercises.find(ex => ex.id !== exercise.id && !completedIds.has(ex.id))?.id);
+      }
+      if (willCompleteDay && !hasCelebratedDay(celebrationKey)) {
+        markCelebratedDay(celebrationKey);
+        triggerConfetti("workout_completed");
+        setFeedback({
+          tone: "success",
+          title: "Workout complete!",
+          description: "Every move is done for today. Great work!",
+        });
+        clock.start(null);
+      } else if (startRestTimer) {
+        clock.start(exercise.rest_s);
+      }
+
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Could not save workout log.";
       setFeedback({ tone: "warning", title: "Log failed", description: msg });
@@ -248,8 +230,8 @@ export function PlanPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card variant="white" className="p-5">
-        <div className="flex items-center justify-between gap-4">
+      <Card variant="white" className="p-5 scoreboard workout-board">
+        <div className="flex items-center justify-between gap-4" key={activeDay.id}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="inline-flex rounded-full bg-lime px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
@@ -308,7 +290,13 @@ export function PlanPage() {
         </div>
       </Card>
 
-      <nav aria-label="Week days" className="grid grid-cols-7 gap-1.5">
+      {weekEnd && weekEnd < todayIso() && <Card variant="sky">
+        <h2 className="text-xl font-bold">This plan is from a previous week</h2>
+        <p>Start a fresh week and keep the records from this one.</p>
+        <Button loading={regeneratePlan.isPending} onClick={() => regeneratePlan.mutate()}>Build this week</Button>
+        {regeneratePlan.error && <p role="alert">{regeneratePlan.error.message}</p>}
+      </Card>}
+      {!focused && <nav aria-label="Week days" className="grid grid-cols-[repeat(7,minmax(44px,1fr))] gap-1 overflow-x-auto">
         {plan.days.map((day) => {
           const isSelected = day.weekday === activeDay.weekday;
           const dayIso = addDaysIso(plan.week_start, day.weekday);
@@ -322,7 +310,7 @@ export function PlanPage() {
               key={day.id}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => setSelectedWeekday(day.weekday)}
+              onClick={() => { setSelectedWeekday(day.weekday); setParams({day:String(day.weekday)}, {replace:true}); }}
               className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
                 isSelected
                   ? "border-violet bg-violet text-white"
@@ -344,11 +332,27 @@ export function PlanPage() {
             </button>
           );
         })}
-      </nav>
+      </nav>}
+      {focused && focus ? <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="flex-1 font-bold">Exercise
+          <select className="field" value={focus.id} onChange={event => setFocusId(event.target.value)}>
+            {dayExercises.map((ex,i) => <option key={ex.id} value={ex.id}>{i+1}. {ex.name} {completedIds.has(ex.id) ? "✓" : ""}</option>)}
+          </select>
+        </label>
+        <Button variant="ghost" onClick={() => setParams({day:String(selectedWeekday)})}>Exit focus</Button>
+      </div> : totalCount > 0 && doneCount < totalCount &&
+        <Button onClick={() => {setFocusId(undefined);setParams({active:"1",day:String(selectedWeekday)});}}>Focus on one exercise</Button>}
 
+
+      {logsQuery.isError && <p role="alert">Couldn’t load saved sets. <button className="min-h-11 underline" onClick={() => void logsQuery.refetch()}>Retry</button></p>}
+      {doneCount === totalCount && totalCount > 0 && <Card variant="lime" className="p-4">
+        <h2 className="text-xl font-bold">Workout summary</h2>
+        <p>{doneCount} exercises completed · {logsQuery.data?.filter(row => row.date === selectedDate && completedIds.has(row.plan_exercise_id)).length} logged entries</p>
+      </Card>}
       <RestTimerBar
-        remainingSeconds={restSeconds}
-        onSkip={() => setRestSeconds(null)}
+        remainingSeconds={clock.remaining}
+        clock={clock}
+        onSkip={() => clock.start(null)}
       />
 
       {feedback ? (
@@ -373,15 +377,15 @@ export function PlanPage() {
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
-          {dayExercises.map((ex) => {
+          {displayed.map((ex) => {
             const existingLog = logsByExerciseAndDate.get(`${ex.id}:${selectedDate}`);
             const prevWeight = lastWeightByExerciseId.get(ex.exercise_id);
             const initReps = existingLog?.reps ?? prevWeight?.reps ?? ex.rep_min;
             const initWeight = existingLog?.weight_kg ?? prevWeight?.weight_kg ?? 0;
 
             return (
+              <fieldset className="min-w-0" key={ex.id} disabled={logWorkout.isPending || swapExercise.isPending || logsQuery.isPending || logsQuery.isError}>
               <ExerciseCard
-                key={ex.id}
                 exercise={ex}
                 completed={completedIds.has(ex.id)}
                 initialReps={initReps}
@@ -390,7 +394,12 @@ export function PlanPage() {
                 onTick={(r, w) => void handleCompleteExercise(ex.id, ex.sets, r, w, true)}
                 onSaveDetails={(r, w) => void handleCompleteExercise(ex.id, ex.sets, r, w, false)}
                 onSwap={() => void handleSwap(ex.id)}
+                locked={logsQuery.data?.some(row => row.plan_exercise_id === ex.id)}
               />
+              <SetLog key={String(focused)} open={focused} exercise={ex} previous={prevWeight}
+                rows={(logsQuery.data ?? []).filter(row => row.plan_exercise_id === ex.id && row.date === selectedDate)}
+                save={(n,r,w) => void handleCompleteExercise(ex.id,n,r,w,true)}/>
+              </fieldset>
             );
           })}
         </div>

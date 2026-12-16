@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Protocol
 import uuid
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import DietType, Food, MealLog, Profile, Target
@@ -62,8 +62,12 @@ class MealRepository(Protocol):
         carbs_g: float,
         fat_g: float,
         confirmed: bool,
-    ) -> MealLogResponse:
+        replace_id: uuid.UUID | None = None,
+    ) -> MealLogResponse | None:
         """Persist a confirmed meal log row for user_id."""
+
+    def clear_photo(self, user_id: uuid.UUID, path: str) -> None:
+        """Remove references to an erased photo."""
 
     def delete_meal(self, user_id: uuid.UUID, meal_id: uuid.UUID) -> bool:
         """Delete a meal log owned by user_id, returning True if deleted."""
@@ -162,27 +166,38 @@ class SqlAlchemyMealRepository:
         carbs_g: float,
         fat_g: float,
         confirmed: bool,
-    ) -> MealLogResponse:
+        replace_id: uuid.UUID | None = None,
+    ) -> MealLogResponse | None:
         serialized_items: list[dict[str, str | int | float]] = [
             item.model_dump() for item in items
         ]
-        row = MealLog(
-            user_id=user_id,
-            date=target_date,
-            slot=slot.value,
-            photo_path=photo_path,
-            description=description,
-            items=serialized_items,
-            kcal=kcal,
-            protein_g=Decimal(str(protein_g)),
-            carbs_g=Decimal(str(carbs_g)),
-            fat_g=Decimal(str(fat_g)),
-            confirmed=confirmed,
-            created_at=datetime.now(timezone.utc),
-        )
-        self._session.add(row)
+        if replace_id is None:
+            row = MealLog(user_id=user_id, created_at=datetime.now(timezone.utc))
+            self._session.add(row)
+        else:
+            existing = self._session.scalar(
+                select(MealLog).where(MealLog.id == replace_id, MealLog.user_id == user_id)
+            )
+            if existing is None:
+                return None
+            row = existing
+        row.date = target_date
+        row.slot = slot.value
+        row.photo_path = photo_path
+        row.description = description
+        row.items = serialized_items
+        row.kcal = kcal
+        row.protein_g = Decimal(str(protein_g))
+        row.carbs_g = Decimal(str(carbs_g))
+        row.fat_g = Decimal(str(fat_g))
+        row.confirmed = confirmed
         self._session.flush()
         return _to_meal_response(row)
+
+    def clear_photo(self, user_id: uuid.UUID, path: str) -> None:
+        self._session.execute(
+            update(MealLog).where(MealLog.user_id == user_id, MealLog.photo_path == path).values(photo_path=None)
+        )
 
     def delete_meal(self, user_id: uuid.UUID, meal_id: uuid.UUID) -> bool:
         result = self._session.execute(

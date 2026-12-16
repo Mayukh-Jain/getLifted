@@ -113,6 +113,7 @@ def analyze_meal_photo(
     meal_repo: MealRepository,
     rate_limiter: DailyRateLimiter,
     signed_url_ttl_seconds: int = 60,
+    store_photo: bool = False,
 ) -> MealAnalyzeResponse:
     """Validate/strip image, rate-limit, run vision estimate, match foods, and upload photo."""
     clean_description = description.strip()
@@ -128,20 +129,22 @@ def analyze_meal_photo(
 
     estimates = _call_vision_with_single_retry(vision_client, clean_bytes, clean_description)
 
-    object_path = f"{user_id}/{uuid.uuid4()}.jpg"
-    try:
-        stored_path = storage_client.upload(
-            object_path=object_path,
-            data=clean_bytes,
-            content_type="image/jpeg",
-            bearer_token=bearer_token,
-        )
-    except StorageUploadError as exc:
-        raise AppError(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            code="storage_upload_failed",
-            message="Could not save the meal photo to storage. Please try again.",
-        ) from exc
+    stored_path: str | None = None
+    if store_photo:
+        object_path = f"{user_id}/{uuid.uuid4()}.jpg"
+        try:
+            stored_path = storage_client.upload(
+                object_path=object_path,
+                data=clean_bytes,
+                content_type="image/jpeg",
+                bearer_token=bearer_token,
+            )
+        except StorageUploadError as exc:
+            raise AppError(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                code="storage_upload_failed",
+                message="Could not save the meal photo to storage. Please try again.",
+            ) from exc
 
     catalog = meal_repo.list_foods()
     items: list[AnalyzedMealItem] = []
@@ -187,15 +190,17 @@ def analyze_meal_photo(
             )
         )
 
-    try:
-        signed_url = storage_client.create_signed_url(
-            object_path=stored_path,
-            bearer_token=bearer_token,
-            user_id=user_id,
-            expires_in=signed_url_ttl_seconds,
-        )
-    except (StorageAccessDeniedError, StorageObjectNotFoundError, StorageUploadError):
-        signed_url = None
+    signed_url: str | None = None
+    if stored_path:
+        try:
+            signed_url = storage_client.create_signed_url(
+                object_path=stored_path,
+                bearer_token=bearer_token,
+                user_id=user_id,
+                expires_in=signed_url_ttl_seconds,
+            )
+        except (StorageAccessDeniedError, StorageObjectNotFoundError, StorageUploadError):
+            signed_url = None
 
     return MealAnalyzeResponse(
         estimate=True,

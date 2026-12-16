@@ -1,0 +1,9 @@
+{
+  "name": "Lifted",
+  "short_name": "Lifted",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#5B3DF5",
+  "background_color": "#F4F1FF",
+  "icons": [{"src":"/lifted.svg", "sizes":"any", "type":"image/svg+xml"}]
+}

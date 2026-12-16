@@ -264,6 +264,7 @@ def create_user_meal(
     storage_client: StorageClient | None = None,
     bearer_token: str = "",
     signed_url_ttl_seconds: int = 60,
+    replace_id: uuid.UUID | None = None,
 ) -> MealLogResponse:
     """Compute nutrition strictly from the foods table and persist a meal log."""
     validated_photo_path: str | None = None
@@ -331,7 +332,10 @@ def create_user_meal(
         carbs_g=round(total_carbs, 1),
         fat_g=round(total_fat, 1),
         confirmed=payload.confirmed,
+        **({"replace_id": replace_id} if replace_id else {}),
     )
+    if saved is None:
+        raise AppError(status_code=404, code="meal_not_found", message="Meal not found.")
     return _with_signed_photo_url(
         saved,
         user_id,
@@ -354,3 +358,21 @@ def delete_user_meal(
             code="meal_not_found",
             message="Meal log not found.",
         )
+
+
+def erase_photo(
+    repo: MealRepository,
+    client: StorageClient,
+    user_id: uuid.UUID,
+    path: str,
+    token: str,
+) -> None:
+    """Validate ownership before erasing a single image and removing its references."""
+    try:
+        target = validate_user_object_path(user_id, path)
+        client.delete_photo(user_id, target, token)
+    except StorageAccessDeniedError as exc:
+        raise AppError(status_code=403, code="forbidden", message="Invalid photo path.") from exc
+    except StorageUploadError as exc:
+        raise AppError(status_code=502, code="photo_delete_failed", message="Could not erase photo.") from exc
+    repo.clear_photo(user_id, target)

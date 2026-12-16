@@ -96,9 +96,12 @@ class FakeMealCrudRepository:
         carbs_g: float,
         fat_g: float,
         confirmed: bool,
-    ) -> MealLogResponse:
+        replace_id: uuid.UUID | None = None,
+    ) -> MealLogResponse | None:
+        if replace_id and not self.delete_meal(user_id, replace_id):
+            return None
         meal = MealLogResponse(
-            id=uuid.uuid4(),
+            id=replace_id or uuid.uuid4(),
             user_id=user_id,
             date=target_date,
             slot=slot,
@@ -218,6 +221,21 @@ def test_create_list_and_delete_meals_compute_from_foods_and_isolate_users(
     list_a = client.get(f"/api/v1/meals?date={today_iso}", headers=headers_a)
     assert list_a.status_code == 200
     assert len(list_a.json()) == 1
+
+    replacement = {
+        "date": today_iso,
+        "slot": "lunch",
+        "items": [{"food_id": str(roti.id), "servings": 1.0}],
+        "description": "1 roti",
+    }
+    url = f"/api/v1/meals/{created['id']}"
+    assert client.put(url, json=replacement, headers=headers_b).status_code == 404
+    assert repo.meals[0].kcal == 210
+    changed = client.put(url, json=replacement, headers=headers_a)
+    assert changed.status_code == 200
+    assert changed.json()["id"] == created["id"]
+    assert changed.json()["kcal"] == 105
+    assert len(repo.meals) == 1
 
     # User B cannot see or delete User A's meal
     assert client.get(f"/api/v1/meals?date={today_iso}", headers=headers_b).json() == []

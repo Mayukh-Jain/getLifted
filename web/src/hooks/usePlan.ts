@@ -81,78 +81,25 @@ export function useSwapExercise() {
   });
 }
 
-interface LogWorkoutContext {
-  snapshots: Array<[readonly unknown[], WorkoutLogResponse[] | undefined]>;
-}
-
 export function useLogWorkout() {
   const { api, user } = useAuth();
   const queryClient = useQueryClient();
-
-  return useMutation<WorkoutLogResponse, ApiError, WorkoutLogCreateRequest, LogWorkoutContext>({
-    mutationFn: (payload) => api.logWorkout(payload),
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: ["workout-logs", user?.id] });
-      const matchingQueries = queryClient.getQueriesData<WorkoutLogResponse[]>({
-        queryKey: ["workout-logs", user?.id],
-      });
-      const optimisticEntry: WorkoutLogResponse = {
-        id: `optimistic-${payload.plan_exercise_id}-${payload.date ?? "today"}`,
-        user_id: user?.id ?? "",
-        plan_exercise_id: payload.plan_exercise_id,
-        date: payload.date ?? new Date().toISOString().slice(0, 10),
-        set_no: payload.set_no ?? 1,
-        reps: payload.reps,
-        weight_kg: payload.weight_kg,
-        created_at: new Date().toISOString(),
-      };
-
-      for (const [key] of matchingQueries) {
-        queryClient.setQueryData<WorkoutLogResponse[]>(key, (prev) => {
-          const list = prev ? [...prev] : [];
-          const idx = list.findIndex(
-            (item) =>
-              item.plan_exercise_id === optimisticEntry.plan_exercise_id &&
-              item.date === optimisticEntry.date
-          );
-          if (idx >= 0) {
-            list[idx] = optimisticEntry;
-          } else {
-            list.push(optimisticEntry);
-          }
-          return list;
-        });
+  return useMutation<WorkoutLogResponse, ApiError, WorkoutLogCreateRequest>({
+    mutationFn: payload => api.logWorkout(payload),
+    onSuccess: async saved => {
+      const queryKey = ["workout-logs", user?.id];
+      await queryClient.cancelQueries({queryKey});
+      for (const [key] of queryClient.getQueriesData({queryKey})) {
+        const [, , from, to] = key;
+        if (typeof from === "string" && from !== "all" && saved.date < from) continue;
+        if (typeof to === "string" && to !== "all" && saved.date > to) continue;
+        queryClient.setQueryData<WorkoutLogResponse[]>(key, previous => [
+          ...(previous ?? []).filter(row => row.plan_exercise_id !== saved.plan_exercise_id ||
+            row.date !== saved.date || row.set_no !== saved.set_no), saved,
+        ]);
       }
-
-      return { snapshots: matchingQueries };
-    },
-    onError: (_err, _payload, context) => {
-      if (!context) return;
-      for (const [key, data] of context.snapshots) {
-        queryClient.setQueryData(key, data);
-      }
-    },
-    onSuccess: (saved) => {
-      const matchingQueries = queryClient.getQueriesData<WorkoutLogResponse[]>({
-        queryKey: ["workout-logs", user?.id],
-      });
-      for (const [key] of matchingQueries) {
-        queryClient.setQueryData<WorkoutLogResponse[]>(key, (prev) => {
-          const list = prev ? [...prev] : [];
-          const idx = list.findIndex(
-            (item) =>
-              item.plan_exercise_id === saved.plan_exercise_id &&
-              item.date === saved.date
-          );
-          if (idx >= 0) {
-            list[idx] = saved;
-          } else {
-            list.push(saved);
-          }
-          return list;
-        });
-      }
-      void queryClient.invalidateQueries({ queryKey: ["progress", user?.id] });
+      void queryClient.invalidateQueries({queryKey, exact: false, refetchType:"none"});
+      void queryClient.invalidateQueries({queryKey: ["progress", user?.id]});
     },
   });
 }

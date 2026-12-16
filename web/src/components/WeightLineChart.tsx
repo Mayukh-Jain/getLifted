@@ -1,8 +1,9 @@
 import { useId, useState } from "react";
-import type { WeightEntryResponse } from "../api/client";
+
 
 export interface WeightLineChartProps {
-  entries: WeightEntryResponse[];
+  label?: string;
+  entries: Array<{date:string; weight_kg:number; user_id?:string}>;
 }
 
 const CHART_WIDTH = 300;
@@ -35,7 +36,7 @@ function formatShortDate(isoDate: string): string {
   return `${day} ${monthLabel}`;
 }
 
-export function WeightLineChart({ entries }: WeightLineChartProps) {
+export function WeightLineChart({ entries, label = "Bodyweight" }: WeightLineChartProps) {
   const [showTable, setShowTable] = useState(false);
   const titleId = useId();
   const descId = useId();
@@ -76,7 +77,7 @@ export function WeightLineChart({ entries }: WeightLineChartProps) {
     delta === 0 ? "no change" : `${delta > 0 ? "+" : ""}${delta.toFixed(1)} kg`;
 
   const chartDescription = latest && first
-    ? `${sorted.length} bodyweight ${sorted.length === 1 ? "entry" : "entries"} from ${first.weight_kg.toFixed(1)} kg on ${first.date} to ${latest.weight_kg.toFixed(1)} kg on ${latest.date} (${deltaText}).`
+    ? `${sorted.length} ${label.toLowerCase()} ${sorted.length === 1 ? "entry" : "entries"} from ${first.weight_kg.toFixed(1)} kg on ${first.date} to ${latest.weight_kg.toFixed(1)} kg on ${latest.date} (${deltaText}).`
     : "No bodyweight entries recorded.";
 
   return (
@@ -110,7 +111,7 @@ export function WeightLineChart({ entries }: WeightLineChartProps) {
           aria-labelledby={`${titleId} ${descId}`}
           className="h-36 w-full overflow-visible"
         >
-          <title id={titleId}>Bodyweight trend chart</title>
+          <title id={titleId}>{label} trend chart</title>
           <desc id={descId}>{chartDescription}</desc>
 
           {/* Horizontal reference grid */}
@@ -249,7 +250,7 @@ export function WeightLineChart({ entries }: WeightLineChartProps) {
       </div>
 
       <div className={showTable ? "overflow-hidden rounded-2xl border-2 border-ink/10" : "sr-only"}>
-        <table className="w-full text-left text-xs text-ink" aria-label="Bodyweight history table">
+        <table className="w-full text-left text-xs text-ink" aria-label={`${label} history table`}>
           <caption className="sr-only">{chartDescription}</caption>
           <thead className="bg-canvas font-extrabold">
             <tr>

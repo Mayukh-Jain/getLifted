@@ -39,8 +39,10 @@ export function AuthProvider({ clientOverride, children }: AuthProviderProps) {
     }
 
     let mounted = true;
+    let previousUser: string | undefined;
     void supabase.auth.getSession().then(({ data }) => {
       if (!mounted) return;
+      previousUser = data.session?.user.id;
       setSession(data.session ?? null);
       setLoading(false);
     });
@@ -49,9 +51,10 @@ export function AuthProvider({ clientOverride, children }: AuthProviderProps) {
       if (!mounted) return;
       setSession(nextSession ?? null);
       setLoading(false);
-      if (!nextSession) {
+      if (!nextSession || (previousUser && previousUser !== nextSession.user.id)) {
         queryClient.clear();
       }
+      previousUser = nextSession?.user.id;
     });
 
     return () => {

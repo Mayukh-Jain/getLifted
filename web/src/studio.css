@@ -1,0 +1,197 @@
+/* The curves echo the lanes on the training poster. */
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 90% 0%, #a8e4ff66, transparent 48%),
+    radial-gradient(ellipse at 0% 62%, #ae97ff38, transparent 65%),
+    repeating-radial-gradient(ellipse 80% 42% at 115% 55%, transparent 0 17px, #8361ef15 18px, transparent 19px 30px);
+}
+#root {position:relative}
+.wordmark {letter-spacing:-.065em; font-size:2rem}
+.wordmark svg {transform:rotate(-8deg); width:33px}
+header a[aria-label] {box-shadow:0 0 0 3px var(--night-bg,#fff),0 0 0 4px #8473ca55; font-size:.88rem}
+.panel {
+  border:1px solid #806fbc29;
+  box-shadow:0 6px 20px #33196a09,0 2px 3px #33196a06;
+}
+.screen h1,.screen h2 {letter-spacing:-.045em; line-height:1.07}
+.screen h1 {font-weight:800; text-wrap:balance}
+.screen input:not([type=checkbox]),.screen select {
+  border:1px solid #7e71a355; border-radius:14px; min-height:48px; max-width:100%;
+}
+.screen input:focus,.screen select:focus {box-shadow:0 0 0 5px #8061ff22}
+.screen button,.screen a,.dock a,.dock button,summary {cursor:pointer; touch-action:manipulation}
+.screen button:disabled {cursor:default}
+.screen button.bg-ink {min-height:50px; letter-spacing:-.015em; font-size:1rem}
+.screen button[aria-pressed=true].bg-violet {box-shadow:0 4px 10px #5b3df532}
+.screen summary::marker {color:var(--night-link,#5b3df5)}
+/* Today */
+.dashboard {display:grid; gap:16px; grid-template-columns:minmax(0,1fr)}
+.day-title,.section-heading,.start-link {display:flex; align-items:center; justify-content:space-between; gap:10px}
+.day-title h1 {font-size:clamp(2.35rem,8vw,3.5rem); overflow-wrap:anywhere; letter-spacing:-.065em}
+.day-title time,.eyebrow {font-size:.75rem; text-transform:uppercase; letter-spacing:.09em; font-weight:800}
+.day-title time {flex:none; border-bottom:2px solid #8268f4; padding-bottom:2px}
+.day-picker {display:grid; grid-template-columns:repeat(7,minmax(44px,1fr)); gap:3px; overflow-x:auto; padding-block:2px}
+.day-picker button {display:grid; justify-items:center; gap:3px; border-radius:17px; padding:6px 0; background:transparent}
+.day-picker button[aria-pressed=true] {background:#1b1433; color:white; box-shadow:inset 0 0 0 1px #ffffff42}
+.day-picker button:focus-visible {outline-offset:-3px}
+.day-picker b {font:800 1.3rem/1 var(--font-display)}
+.day-picker span {font-size:.75rem; font-weight:800}
+.day-picker i {width:5px;height:5px;border-radius:50%; background:#9278ff; margin-top:2px}
+.day-picker [aria-pressed=true] i {background:#d6f74a}
+.day-picker i[data-state=rest] {background:transparent}
+.day-picker i[data-state=done] {width:10px; border-radius:4px;background:#088354}
+.poster,.setup-banner,.workout-board {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(114deg,#25155d 0%,#4321c8 50%,#7952ff 100%);
+  color:white; border-radius:27px;
+}
+.poster::before,.setup-banner::before,.scoreboard::before {
+  content:"";position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:url("/lanes.svg") right center/cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent 18%,black);
+}
+.poster {padding:23px 20px 18px; display:flex; flex-direction:column; justify-content:space-between; gap:20px; box-shadow:0 10px 25px #4023ad24}
+.poster-copy {max-width:63%; font-size:.9rem; font-weight:700}
+.poster .eyebrow,.setup-banner .eyebrow {color:#d6f74a; font-size:.71rem}
+.poster h2 {font-size:clamp(2.35rem,10.4vw,3.4rem); letter-spacing:-.055em; font-weight:800; line-height:.97; max-width:6ch; margin:14px 0; text-wrap:balance}
+.iron {position:absolute; z-index:-1; top:2%; right:-1%; width:53%; height:74%; object-fit:contain; filter:drop-shadow(0 9px 0 #17084542)}
+.start-link,.log-link {min-height:50px; border-radius:16px; font-weight:800; padding:0 18px}
+.start-link {background:#d6f74a;color:#1b1433}
+.start-link span {font-size:1.6rem}
+.log-link {display:grid;place-items:center; color:var(--night-link,#4823d5); background:#7652ff14; margin-top:18px}
+.panel.fuel,.panel.week-note {padding:19px 20px}
+.section-heading h2 {font-weight:800;font-size:1.48rem}
+.section-heading a {font-size:.86rem; font-weight:800; padding-block:12px}
+.fuel .section-heading a {color:var(--night-link,#4823d5)}
+.week-note {background-image:url("/lanes.svg");background-size:cover;font-weight:700}
+.nutrients {display:grid; gap:12px; margin-top:10px; font-variant-numeric:tabular-nums}
+.nutrients > div {--bar:#6747fb;--track:#8a70f52e}
+.nutrients [data-nutrient=protein_g] {--bar:#e37254;--track:#ff9b8240}
+.nutrients [data-nutrient=carbs_g] {--bar:#238bb4;--track:#59b9e543}
+.nutrients [data-nutrient=fat_g] {--bar:#739100;--track:#afdb3d42}
+.nutrients span:first-child {display:flex;align-items:center;gap:8px}
+.nutrients span:first-child::before {content:"";width:8px;height:8px;border-radius:50%; background:var(--bar)}
+.nutrients progress {appearance:none; height:7px; border:0; border-radius:8px; overflow:hidden; background:var(--track)}
+.nutrients progress::-webkit-progress-bar {background:transparent}
+.nutrients progress::-webkit-progress-value {background:var(--bar); border-radius:8px}
+.nutrients progress::-moz-progress-bar {background:var(--bar)}
+/* Setup */
+.panel.setup-sheet {padding:0 20px 20px; overflow:hidden}
+.setup-banner {padding:23px 20px; border-radius:0; margin:0 -20px 18px}
+.setup-banner img {position:absolute; right:1%; top:6%; width:41%; height:90%;object-fit:contain}
+.setup-banner h1.text-ink {color:#fff;max-width:62%;font-size:clamp(2rem,9vw,2.65rem);line-height:.98}
+.measurements {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+.measurements > * {grid-column:1/-1}
+.measurements > :nth-child(-n+2) {grid-column:auto}
+.measurements input[type=number] {width:100%;font:800 1.45rem var(--font-display);padding:.55rem .8rem}
+.measurements input:focus {background:var(--night-surface,#fff)}
+[data-page="/setup"] [role=progressbar] {height:6px}
+/* Training and meals */
+.panel.scoreboard {isolation:isolate; position:relative; overflow:hidden;padding:21px; border:0}
+.panel.workout-board {background-color:#32148f; color:white}
+.workout-board > div:first-child :is(h1,p,span):not(.bg-lime) {color:white}
+.workout-board [role=progressbar] svg circle:first-child {stroke:#ffffff40}
+.workout-board [role=progressbar] svg circle:last-child {stroke:#d6f74a}
+.workout-board > div:last-child {margin-top:13px;border:0;padding:0}
+.workout-board > div:last-child a {background:#ffffff1c; color:white}
+.workout-board > div:last-child a span {color:#fff}
+.screen .scoreboard h1 {font-size:clamp(2rem,8.6vw,2.8rem);margin-block:10px 6px}
+.scoreboard [role=progressbar] {gap:4px}
+.scoreboard .uppercase {font-size:.7rem;letter-spacing:.085em}
+.panel.meal-board {background:#ffb59e}
+.panel.streak-board {background:#d6f74a}
+.panel.streak-board::before {filter:brightness(.5);opacity:.28}
+.panel:is(.meal-board,.streak-board),.panel:is(.meal-board,.streak-board) :is(p,h1,h2,span) {color:#1b1433}
+.meal-board .uppercase {background:#1b1433!important;color:white!important}
+.streak-board > div:first-child > div:last-child {background:#f4ffd0;border:1px solid #1b143320}
+.screen[data-page="/plan"] fieldset:has(> details) {border-radius:23px;background:var(--night-surface,white);box-shadow:0 4px 22px #1b14330a;overflow:hidden}
+.screen[data-page="/plan"] fieldset > .panel {border:none;box-shadow:none;border-radius:0}
+.screen[data-page="/plan"] fieldset > details {background:transparent; border-top:1px solid #8777ab32; border-radius:0;margin:0;padding-inline:16px; font-size:.9rem}
+.screen[data-page="/plan"] fieldset h2 {font-size:1.28rem}
+.screen[data-page="/plan"] fieldset button[aria-label^="Swap"] {padding:8px;min-width:48px;border:0;color:var(--night-link,#4823d5);background:var(--night-surface,white)}
+nav[aria-label="Week days"] button {border-width:1px; min-height:59px}
+nav[aria-label="Week days"] button span:nth-child(2) {font-size:1rem}
+.capture h1 {font-size:2.25rem}
+/* Navigation */
+nav.dock {inset-inline:10px; margin-inline:auto; max-width:600px; bottom:calc(9px + env(safe-area-inset-bottom));border-radius:24px;border:1px solid #8467c829;padding:0 5px;box-shadow:0 8px 32px #21104124,0 1px 3px #15084e10}
+.dock ul {align-items:center;padding-block:6px}
+.dock li > * {font-size:.73rem; gap:5px}
+.dock a[aria-current=page] {background:transparent; color:var(--night-link,#4c2cdc)}
+.dock a[aria-current=page] svg {stroke-width:2.7; fill:#886dff27}
+.dock button[aria-haspopup=dialog] {width:54px; min-height:54px; margin:auto; border-radius:18px; background:#5b3df5; box-shadow:0 5px 10px #5b3df536; gap:0}
+.dock dialog {padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.dock dialog a {display:flex; justify-content:space-between;align-items:center}
+.dock dialog a::after {content:"↗";font-size:1.2rem}
+@media (min-width:768px) {
+  .dashboard {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .dashboard > :is(.day-title,.day-picker,[role=alert]) {grid-column:1/-1}
+  .dashboard .fuel {grid-column:2;grid-row:span 2;padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+  .dashboard .nutrients {gap:28px}
+  .poster {padding:32px;min-height:320px}
+  .day-picker button {grid-template-columns:repeat(3,1fr);align-items:center;padding:14px}
+}
+@media (max-width:365px) {
+  .panel.scoreboard {padding:15px}
+  .screen .scoreboard h1 {font-size:1.72rem}
+  .poster-copy {max-width:70%}
+  .iron {width:47%;right:0}
+  .measurements {column-gap:8px}
+  .dock li > * {font-size:.68rem}
+}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes arrive {from {transform:translateY(8px)}}
+  @keyframes lift {from {transform:rotate(11deg) translateY(15px) scale(.89)}}
+  @keyframes sheet {from {transform:translateY(100%)}}
+  @keyframes unfold {from {transform:scaleX(.07)}}
+  .screen,.poster-copy,.scoreboard > div:first-child,details[open] > :not(summary) {animation:arrive .28s ease-out}
+  .iron,.setup-banner img {animation:lift .52s cubic-bezier(.15,.82,.34,1.32);transition:transform .35s ease}
+  .poster:has(.start-link:is(:hover,:focus-visible)) .iron {transform:translateY(-6px) rotate(-5deg)}
+  .dock dialog[open] {animation:sheet .28s cubic-bezier(.2,.75,.3,1)}
+  .dock a[aria-current=page] svg {animation:lift .32s ease-out}
+  .nutrients progress {animation:unfold .42s ease-out;transform-origin:left}
+  .nutrients progress::-webkit-progress-value {transition:width .45s}
+  .screen a,.day-picker button,.dock a,.dock button,.start-link span {transition:transform .18s,background-color .22s,color .22s}
+  .start-link:hover span {transform:translate(2px,-2px)}
+  .screen a:active,.day-picker button:active,.dock :is(a,button):active {transform:scale(.95)}
+}
+.camera-controls label {
+  display:grid; position:relative; justify-items:center; align-content:center;
+  overflow:hidden; font-weight:800; min-height:48px; border-radius:17px;
+}
+.camera-controls label:focus-within {outline:3px solid #5b3df5; outline-offset:2px}
+.camera-controls label:has(:disabled) {opacity:.6}
+.camera-controls .camera-target {
+  min-height:135px; color:#1b1433; background:#a8e4ff url("/lanes.svg") right center/cover;
+  font:800 1.25rem var(--font-display);
+}
+.camera-controls input[type=file] {position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer}
+.camera-controls .gallery-target {color:var(--night-link,#4823d5); font-size:.9rem}
+.calendar-row {display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid #8780aa36}
+.calendar-row time {display:grid;place-items:center;padding:5px;border-radius:13px;background:#8569ff1c;font-size:.75rem;font-weight:bold}
+.calendar-row time b {font:800 1.2rem/1.15 var(--font-display)}
+.calendar-row strong {font:800 1.1rem var(--font-display);letter-spacing:-.025em}
+.calendar-row p {font-size:.84rem}
+.calendar-row:has([data-status=Completed]) time {background:#d6f74a; color:#1b1433}
+.calendar-row:has([data-status=Partial]) time {background:#a8e4ff; color:#1b1433}
+.calendar-row > span {font-size:1.25rem}
+.screen [aria-expanded]:has(> span) {font-size:.875rem; padding-inline:0}
+.screen [aria-expanded]:has(> span)::after {content:"⌄";font-size:1rem; margin-top:-4px}
+.screen [aria-expanded=true]:has(> span)::after {transform:rotate(180deg)}
+@media (prefers-reduced-motion:no-preference) {
+  .camera-target svg,.calendar-row > span {transition:transform .24s ease-out}
+  .camera-target:hover svg {transform:rotate(8deg) scale(1.07)}
+  .calendar-row:hover > span {transform:translate(2px,-2px)}
+  .screen [aria-expanded=true]+div {animation:arrive .21s ease-out}
+}
+
+@media(max-width:360px) {
+  .day-picker, .screen nav[aria-label="Week days"] {gap:0; margin-inline:-10px}
+  .day-picker button, .screen nav[aria-label="Week days"] button {border-radius:13px}
+}
+.workout-board::before {opacity:.55}
+.workout-board > div:last-child a {background:#1b143344}
+.screen[data-page="/plan"] fieldset > .panel:has([aria-checked=true]) button[aria-expanded] {color:#1b1433}
+@media (prefers-reduced-motion:no-preference) {
+  .screen [aria-pressed=true] {animation:arrive .2s ease-out}
+}

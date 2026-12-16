@@ -17,7 +17,7 @@ export const MOTION = {
   toastDuration: 0.22,
 } as const;
 
-export type TabKey = "plan" | "eat" | "log";
+export type TabKey = "home" | "plan" | "eat" | "log" | "progress";
 
 export interface TabDefinition {
   key: TabKey;
@@ -26,7 +26,9 @@ export interface TabDefinition {
 }
 
 export const TAB_ITEMS: readonly TabDefinition[] = [
-  { key: "plan", to: "/plan", label: "Plan" },
-  { key: "eat", to: "/eat", label: "Eat" },
+  { key: "home", to: "/", label: "Home" },
+  { key: "plan", to: "/plan", label: "Workout" },
   { key: "log", to: "/log", label: "Log" },
+  { key: "eat", to: "/eat", label: "Meals" },
+  { key: "progress", to: "/progress", label: "Progress" },
 ];

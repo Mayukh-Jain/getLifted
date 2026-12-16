@@ -1,3 +1,6 @@
+import { todayIso as todayLocalIso, addDaysIso } from "../lib/calendar";
+import { LiftHistory } from "../components/LiftHistory";
+import { weekSummary } from "../lib/week";
 import { motion } from "framer-motion";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -5,23 +8,6 @@ import { FlameIcon } from "../components/FlameIcon";
 import { WeightLineChart } from "../components/WeightLineChart";
 import { useAddWeight, usePlan, useProgress, useWorkoutLogs } from "../hooks/usePlan";
 import { Button, Card, MOTION, Toast } from "../ui";
-
-function todayLocalIso(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-function addDaysIso(isoDate: string, offsetDays: number): string {
-  const parts = isoDate.split("-").map(Number);
-  const year = parts[0] ?? 2026;
-  const month = (parts[1] ?? 1) - 1;
-  const day = parts[2] ?? 1;
-  const d = new Date(Date.UTC(year, month, day + offsetDays));
-  return d.toISOString().slice(0, 10);
-}
 
 function formatWeight(weightKg: number): string {
   return Number.isInteger(weightKg) ? String(weightKg) : weightKg.toFixed(1);
@@ -37,7 +23,8 @@ export function ProgressPage() {
   const logsQuery = useWorkoutLogs(weekStart, weekEnd);
   const addWeight = useAddWeight();
 
-  const [addingWeight, setAddingWeight] = useState(false);
+  const [historyId,setHistoryId] = useState<string>();
+  const [addingWeight, setAddingWeight] = useState(() => new URLSearchParams(window.location.search).has("weight"));
   const [weightInput, setWeightInput] = useState<string>("");
   const [dateInput, setDateInput] = useState<string>(() => todayLocalIso());
   const [formError, setFormError] = useState<string | null>(null);
@@ -52,10 +39,7 @@ export function ProgressPage() {
       return { trained: 0, planned: 0 };
     }
     const plannedDays = plan.days.filter((day) => day.kind !== "rest");
-    const loggedDates = new Set((logsQuery.data ?? []).map((log) => log.date));
-    const trained = plannedDays.filter((day) =>
-      loggedDates.has(addDaysIso(plan.week_start, day.weekday))
-    ).length;
+    const trained = weekSummary(plan, logsQuery.data ?? []).filter(day => day.state === "Completed").length;
     return { trained, planned: plannedDays.length };
   }, [plan, logsQuery.data]);
 
@@ -175,7 +159,7 @@ export function ProgressPage() {
         />
       ) : null}
 
-      <Card variant="white" className="p-5">
+      <Card variant="white" className="p-5 scoreboard streak-board">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
@@ -184,7 +168,7 @@ export function ProgressPage() {
             <p className="mt-1 text-sm font-semibold text-ink/80">
               {streakDays > 0
                 ? "Consecutive planned training days completed."
-                : "Complete your first workout day on Plan to start your streak."}
+                : "Finish your first workout to start a streak."}
             </p>
           </div>
 
@@ -229,14 +213,31 @@ export function ProgressPage() {
 
           <p className="mt-2 text-xs font-semibold text-ink/75">
             {daysPlanned === 0
-              ? "Generate your weekly plan on Plan to track weekly workouts."
+              ? "Generate your weekly plan to track weekly workouts."
               : daysTrained === 0
-                ? "Tick off your exercises on Plan to fill this week's bar."
+                ? "Each completed workout fills this bar."
                 : `${completionPct}% of this week's planned training days done.`}
           </p>
         </div>
       </Card>
 
+      {plan && <Card variant="white" className="p-5">
+        <h2 className="text-xl font-bold">Training calendar</h2>
+        {logsQuery.isPending ? <p role="status">Loading sets…</p> : logsQuery.isError ?
+          <button className="min-h-11" onClick={() => void logsQuery.refetch()}>Retry calendar</button> :
+          weekSummary(plan, logsQuery.data).map((day,index) =>
+            <Link key={day.date} className="calendar-row" to={`/plan?day=${plan.days[index]?.weekday ?? index}`}>
+              <time dateTime={day.date}>
+                {new Date(day.date + "T12:00:00").toLocaleDateString(undefined,{weekday:"short"})}
+                <b>{Number(day.date.slice(-2))}</b>
+              </time>
+              <div><strong>{day.title}</strong>
+                <p data-status={day.state}>{day.state}{day.volume > 0 && ` · ${day.volume.toLocaleString()} kg logged`}</p>
+              </div>
+              <span aria-hidden="true">↗</span>
+            </Link>)}
+        <p className="mt-3 text-xs">Volume counts recorded weight × reps only. Quick completion counts one entry.</p>
+      </Card>}
       <Card variant="white" className="p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -354,13 +355,15 @@ export function ProgressPage() {
           <div className="mt-4 rounded-2xl bg-canvas p-4">
             <p className="text-sm font-bold text-ink">No lifts logged yet</p>
             <p className="mt-1 text-xs font-semibold text-ink/80">
-              Complete an exercise on the Plan tab with your weight and reps to track
+              Complete an exercise in Workout with your weight and reps to track
               progression here.
             </p>
           </div>
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {progress.last_logged_weights.map((item) => {
+              const equipment = plan?.days.flatMap(day => day.exercises)
+                .find(ex => ex.exercise_id === item.exercise_id)?.equipment;
               const nextWeight = Number((item.weight_kg + 2.5).toFixed(1));
               return (
                 <li
@@ -393,7 +396,11 @@ export function ProgressPage() {
                     </div>
                   </div>
 
-                  {item.hit_top_rep_range ? (
+                  <button className="block min-h-11 font-bold underline" aria-expanded={historyId === item.exercise_id} onClick={() => setHistoryId(historyId === item.exercise_id ? undefined : item.exercise_id)}>
+                    {historyId === item.exercise_id ? "Hide history" : "View lift history"}
+                  </button>
+                  {historyId === item.exercise_id && <LiftHistory id={item.exercise_id} name={item.exercise_name}/>}
+                  {item.hit_top_rep_range && item.weight_kg > 0 ? (
                     <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-ink">
                       <svg
                         viewBox="0 0 16 16"
@@ -408,7 +415,9 @@ export function ProgressPage() {
                         />
                       </svg>
                       <span>
-                        Suggested: +2.5 kg ({formatWeight(nextWeight)} kg next time)
+                        {equipment === "barbell"
+                          ? `Suggested: +2.5 kg (${formatWeight(nextWeight)} kg next time)`
+                          : "You reached your rep target. Consider the smallest available increase."}
                       </span>
                     </div>
                   ) : null}

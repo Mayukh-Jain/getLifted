@@ -296,6 +296,7 @@ class WorkoutLog(Base):
         CheckConstraint("reps >= 0", name="ck_workout_logs_reps_nonnegative"),
         CheckConstraint("weight_kg >= 0", name="ck_workout_logs_weight_nonnegative"),
         Index("ix_workout_logs_user_id_date", "user_id", "date"),
+        Index("ux_workout_log_set", "user_id", "plan_exercise_id", "date", "set_no", unique=True),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(

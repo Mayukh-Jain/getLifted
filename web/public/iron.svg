@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
+<defs>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#201345"/><stop offset=".16" stop-color="#fff"/><stop offset=".42" stop-color="#b4a1fd"/><stop offset=".43" stop-color="#745ac6"/><stop offset=".86" stop-color="#332654"/><stop offset="1" stop-color="#a89aea"/></linearGradient>
+ <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#f9ffc3"/><stop offset=".23" stop-color="#d6f74a"/><stop offset=".51" stop-color="#c1e637"/><stop offset=".53" stop-color="#96ba15"/><stop offset="1" stop-color="#586414"/></linearGradient>
+ <pattern id="grip" width="6" height="6" patternUnits="userSpaceOnUse"><path stroke="#291d53" stroke-width=".7" d="M0 0l6 6M0 6l6-6"/></pattern>
+ <g id="plate" stroke="#181033" stroke-width="3" stroke-linejoin="round">
+   <path d="M0-52H19A24 52 0 0 1 19 52H0Z" fill="url(#edge)"/>
+   <ellipse rx="24" ry="52" fill="#d6f74a"/>
+   <ellipse rx="17" ry="41" fill="#b0cf21" stroke-width="1.8"/>
+   <path d="M-19-25Q-12-57 3-46" stroke="#ffffd1" stroke-width="3" fill="none"/>
+   <path d="M21-45h9M24-39h10M26 36h10" stroke-width="1.5"/>
+ </g>
+</defs>
+<g transform="translate(110 110) rotate(-34) skewX(10)">
+ <use href="#plate" transform="translate(59 0) scale(.8)"/>
+ <use href="#plate" x="35"/>
+ <path d="M-60-12H35C44-12 44 12 35 12H-60Z" stroke="#181033" stroke-width="3" fill="url(#metal)"/>
+ <rect x="-29" y="-11" width="49" height="22" fill="url(#grip)"/>
+ <use href="#plate" x="-69"/>
+ <use href="#plate" transform="translate(-86 0) scale(.8)"/>
+ <g stroke="#181033" stroke-width="3"><path d="M-96-13H-86C-78-13-78 13-86 13H-96Z" fill="url(#metal)"/><ellipse cx="-96" rx="6" ry="13" fill="#a99cdb"/></g>
+</g>
+<path fill="#fff" d="M38 49q1 16 16 17-15 2-16 18-2-16-17-18 15-1 17-17m135 91q2 21 21 22-19 1-21 22-2-21-21-22 19-1 21-22"/>
+<path fill="#d6f74a" d="M195 122q1 11 11 12-10 1-11 12-1-11-11-12 10-1 11-12"/>
+</svg>

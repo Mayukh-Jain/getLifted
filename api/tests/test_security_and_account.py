@@ -185,7 +185,7 @@ def _seed_full_user(
     analyze = client.post(
         "/api/v1/meals/analyze",
         files={"image": ("meal.jpg", _sample_jpeg_bytes(), "image/jpeg")},
-        data={"description": "roti"},
+        data={"description": "roti", "store_photo": "true"},
         headers=headers,
     )
     assert analyze.status_code == 200

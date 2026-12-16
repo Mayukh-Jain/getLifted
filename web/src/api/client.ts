@@ -76,12 +76,14 @@ export interface LiftedApiClient {
   listWorkoutLogs: (dateFrom?: string, dateTo?: string) => Promise<WorkoutLogResponse[]>;
   getProgress: () => Promise<ProgressResponse>;
   addWeight: (body: WeightCreateRequest) => Promise<WeightEntryResponse>;
-  analyzeMeal: (image: File, description?: string) => Promise<MealAnalyzeResponse>;
+  analyzeMeal: (image: File, description?: string, storePhoto?: boolean) => Promise<MealAnalyzeResponse>;
   getMealPhotoUrl: (path: string) => Promise<SignedPhotoUrlResponse>;
   searchFoods: (query?: string) => Promise<FoodAlternativeResponse[]>;
   listMeals: (date?: string) => Promise<MealLogResponse[]>;
-  createMeal: (body: MealLogCreateRequest) => Promise<MealLogResponse>;
+  createMeal: (body: MealLogCreateRequest, replaceId?: string) => Promise<MealLogResponse>;
+  deletePhoto: (path: string) => Promise<void>;
   deleteMeal: (mealId: string) => Promise<void>;
+  exportRecords: () => Promise<Record<string, Record<string, unknown>[]>>;
   deleteAccount: () => Promise<void>;
   getMealRecommendations: (diet?: DietType) => Promise<RecommendedMealSlotResponse[]>;
   getMealAlternatives: (
@@ -170,9 +172,10 @@ export function createApiClient(
         method: "POST",
         body: JSON.stringify(body),
       }),
-    analyzeMeal: (image, description = "") => {
+    analyzeMeal: (image, description = "", storePhoto = false) => {
       const form = new FormData();
       form.append("image", image);
+      form.append("store_photo", String(storePhoto));
       form.append("description", description);
       return request<MealAnalyzeResponse>("/api/v1/meals/analyze", {
         method: "POST",
@@ -191,15 +194,17 @@ export function createApiClient(
       const query = date ? `?date=${encodeURIComponent(date)}` : "";
       return request<MealLogResponse[]>(`/api/v1/meals${query}`);
     },
-    createMeal: (body) =>
-      request<MealLogResponse>("/api/v1/meals", {
-        method: "POST",
+    createMeal: (body, replaceId) =>
+      request<MealLogResponse>(replaceId ? `/api/v1/meals/${encodeURIComponent(replaceId)}` : "/api/v1/meals", {
+        method: replaceId ? "PUT" : "POST",
         body: JSON.stringify(body),
       }),
+    deletePhoto: path => request<void>(`/api/v1/meals/photo?path=${encodeURIComponent(path)}`, { method:"DELETE" }),
     deleteMeal: (mealId) =>
       request<void>(`/api/v1/meals/${mealId}`, {
         method: "DELETE",
       }),
+    exportRecords: () => request("/api/v1/account/export", {cache:"no-store"}),
     deleteAccount: () =>
       request<void>("/api/v1/account", {
         method: "DELETE",

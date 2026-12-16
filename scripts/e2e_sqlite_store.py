@@ -648,8 +648,8 @@ class SqliteWorkoutRepository:
         day_iso = payload.date.isoformat()
         with self._db.connect() as conn:
             existing = conn.execute(
-                "SELECT * FROM workout_logs WHERE user_id = ? AND plan_exercise_id = ? AND date = ?",
-                (uid, pe_id, day_iso),
+                "SELECT * FROM workout_logs WHERE user_id = ? AND plan_exercise_id = ? AND date = ? AND set_no = ?",
+                (uid, pe_id, day_iso, payload.set_no),
             ).fetchone()
             if existing is not None:
                 conn.execute(
@@ -694,7 +694,7 @@ class SqliteWorkoutRepository:
         date_from: date | None = None,
         date_to: date | None = None,
     ) -> list[WorkoutLogResponse]:
-        query = "SELECT * FROM workout_logs WHERE user_id = ?"
+        query = "SELECT w.*, e.exercise_id FROM workout_logs w JOIN plan_exercises e ON w.plan_exercise_id=e.id WHERE w.user_id = ?"
         params: list[object] = [str(user_id)]
         if date_from is not None:
             query += " AND date >= ?"
@@ -710,6 +710,7 @@ class SqliteWorkoutRepository:
                 id=uuid.UUID(row["id"]),
                 user_id=uuid.UUID(row["user_id"]),
                 plan_exercise_id=uuid.UUID(row["plan_exercise_id"]),
+                exercise_id=uuid.UUID(row["exercise_id"]),
                 date=date.fromisoformat(row["date"]),
                 set_no=row["set_no"],
                 reps=row["reps"],
@@ -756,7 +757,10 @@ class SqliteWorkoutRepository:
     def list_completed_workout_dates(self, user_id: uuid.UUID) -> set[date]:
         with self._db.connect() as conn:
             rows = conn.execute(
-                "SELECT DISTINCT date FROM workout_logs WHERE user_id = ?",
+                """SELECT w.date FROM workout_logs w JOIN plan_exercises e ON e.id=w.plan_exercise_id
+                   WHERE w.user_id=? AND w.set_no=e.sets GROUP BY w.date,e.plan_day_id
+                   HAVING COUNT(DISTINCT e.id)=(SELECT COUNT(*) FROM plan_exercises
+                   WHERE plan_day_id=e.plan_day_id)""",
                 (str(user_id),),
             ).fetchall()
         return {date.fromisoformat(row["date"]) for row in rows}
@@ -768,7 +772,7 @@ class SqliteWorkoutRepository:
         with self._db.connect() as conn:
             rows = conn.execute(
                 """
-                SELECT e.id, e.name, e.muscle_group, wl.date, wl.reps, wl.weight_kg, pe.rep_min, pe.rep_max
+                SELECT e.id, e.name, e.muscle_group, wl.date, wl.reps, wl.weight_kg, pe.rep_min, pe.rep_max, pe.sets
                 FROM workout_logs wl
                 JOIN plan_exercises pe ON pe.id = wl.plan_exercise_id
                 JOIN exercises e ON e.id = pe.exercise_id
@@ -790,7 +794,8 @@ class SqliteWorkoutRepository:
             )
             for r in rows
         ]
-        return build_last_logged_weights(normalized)
+        required = {(uuid.UUID(r["id"]), date.fromisoformat(r["date"])): r["sets"] for r in rows}
+        return build_last_logged_weights(normalized, required)
 
 
 class SqliteMealRepository:
@@ -876,11 +881,18 @@ class SqliteMealRepository:
         carbs_g: float,
         fat_g: float,
         confirmed: bool,
-    ) -> MealLogResponse:
-        meal_id = str(uuid.uuid4())
+        replace_id: uuid.UUID | None = None,
+    ) -> MealLogResponse | None:
+        meal_id = str(replace_id or uuid.uuid4())
         created_at = datetime.now(timezone.utc)
         serialized = json.dumps([item.model_dump() for item in items])
         with self._db.connect() as conn:
+            if replace_id:
+                old = conn.execute("SELECT created_at FROM meal_logs WHERE id=? AND user_id=?", (meal_id, str(user_id))).fetchone()
+                if old is None:
+                    return None
+                created_at = datetime.fromisoformat(old["created_at"])
+                conn.execute("DELETE FROM meal_logs WHERE id=? AND user_id=?", (meal_id, str(user_id)))
             conn.execute(
                 """
                 INSERT INTO meal_logs (
@@ -907,6 +919,11 @@ class SqliteMealRepository:
             row = conn.execute("SELECT * FROM meal_logs WHERE id = ?", (meal_id,)).fetchone()
         assert row is not None
         return self._to_meal(row)
+
+    def clear_photo(self, user_id: uuid.UUID, path: str) -> None:
+        with self._db.connect() as conn:
+            conn.execute("UPDATE meal_logs SET photo_path=NULL WHERE user_id=? AND photo_path=?", (str(user_id),path))
+            conn.commit()
 
     def delete_meal(self, user_id: uuid.UUID, meal_id: uuid.UUID) -> bool:
         with self._db.connect() as conn:
@@ -954,6 +971,22 @@ class SqliteAccountRepository:
 
     def __init__(self, db: SqliteE2EDatabase) -> None:
         self._db = db
+
+    def export_records(self, user_id: uuid.UUID) -> dict[str, list[dict[str, object]]]:
+        queries = {
+            name: f"SELECT * FROM {name} WHERE user_id = ?"
+            for name in ("profiles", "targets", "plans", "workout_logs", "weights", "meal_logs")
+        }
+        queries["plan_days"] = "SELECT d.* FROM plan_days d JOIN plans p ON p.id=d.plan_id WHERE p.user_id=?"
+        queries["plan_exercises"] = (
+            "SELECT e.* FROM plan_exercises e JOIN plan_days d ON e.plan_day_id=d.id "
+            "JOIN plans p ON p.id=d.plan_id WHERE p.user_id=?"
+        )
+        with self._db.connect() as conn:
+            return {
+                name: [dict(row) for row in conn.execute(sql, (str(user_id),))]
+                for name, sql in queries.items()
+            }
 
     def list_user_photo_paths(self, user_id: uuid.UUID) -> list[str]:
         with self._db.connect() as conn:
