@@ -476,7 +476,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           ) : foodSearchQuery.isError ? (
             <p className="text-xs font-bold text-ink" role="alert">
               {foodSearchQuery.error.message}
-              <button type="button" className="min-h-11 px-3" disabled={foodSearchQuery.isFetching}
+              <button type="button" className="mt-2 block min-h-11 rounded-xl bg-lime px-4" disabled={foodSearchQuery.isFetching}
                 onClick={() => void foodSearchQuery.refetch()}>Try again</button>
             </p>
           ) : (foodSearchQuery.data ?? []).length === 0 ? (

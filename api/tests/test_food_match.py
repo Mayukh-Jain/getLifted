@@ -34,3 +34,13 @@ def test_no_key() -> None:
     with pytest.raises(AppError, match="unavailable"):
         suggest_foods(Mock(), "chana", Settings(gemini_api_key=""), limiter, uuid4())
     limiter.check_and_consume.assert_not_called()
+
+
+def test_unavailable_food_model() -> None:
+    repo = Mock()
+    repo.list_foods.return_value = [FoodCatalogItem(uuid4(), "Milk", "1 cup", 150, 8, 12, 8)]
+    with patch("app.services.food_match.httpx.post", return_value=httpx.Response(404)):
+        with pytest.raises(AppError) as error:
+            suggest_foods(repo, "milk", Settings(gemini_api_key="test"), Mock(), uuid4())
+    assert error.value.status_code == 503
+    assert error.value.code == "food_model_unavailable"

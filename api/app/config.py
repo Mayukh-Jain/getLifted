@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     supabase_meal_bucket: str = "meal-photos"
     signed_url_ttl_seconds: int = 60
     gemini_api_key: str = ""
-    gemini_food_model: str = "gemini-2.5-flash"
+    gemini_food_model: str = "gemini-3.5-flash-lite"
     gemini_vision_model: str = "gemini-2.5-flash"
     meal_analyze_daily_limit: int = 20
     auth_rate_limit_per_minute: int = 60

@@ -1,6 +1,7 @@
 """Text-only Gemini suggestions restricted to known catalog rows."""
 
 import json
+import logging
 from uuid import UUID
 
 import httpx
@@ -41,6 +42,13 @@ def suggest_foods(
             },
             timeout=15,
         )
+        if response.is_error:
+            logging.getLogger(__name__).warning(
+                "Gemini food search returned HTTP %s for model %s",
+                response.status_code, settings.gemini_food_model,
+            )
+        if response.status_code == 404:
+            raise AppError(503, "food_model_unavailable", "The food search model is unavailable.")
         response.raise_for_status()
         raw = _extract_gemini_text(response.json())
         indices = TypeAdapter(list[StrictInt]).validate_json(raw)
