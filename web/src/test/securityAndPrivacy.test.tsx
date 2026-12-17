@@ -173,7 +173,9 @@ describe("Security, Privacy, Settings, and Disclaimers", () => {
 
     renderAppAt("/privacy", client);
     expect(await screen.findByRole("heading", { name: "Your data & privacy" })).toBeTruthy();
-    expect(screen.getByText(/Google Gemini/i)).toBeTruthy();
+    expect(screen.getByText(/sends your search to Google Gemini/i)).toBeTruthy();
+    expect(screen.getByText(/cleaned image to Google Gemini/i)).toBeTruthy();
+    expect(screen.getByText(/Vercel Web Analytics/i)).toBeTruthy();
     expect(screen.getByText(/Supabase/i)).toBeTruthy();
     expect(screen.getByText(/Delete my data/i)).toBeTruthy();
   });

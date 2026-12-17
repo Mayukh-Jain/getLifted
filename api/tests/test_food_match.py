@@ -25,7 +25,7 @@ def test_catalog_only() -> None:
         assert [(r.food_id, r.kcal) for r in result] == [(food.id, 260)]
         limiter.check_and_consume.assert_called_once_with(user)
         post.side_effect = httpx.TimeoutException("timeout")
-        with pytest.raises(AppError, match="regular search"):
+        with pytest.raises(AppError, match="Gemini search failed"):
             suggest_foods(repo, "chana", Settings(gemini_api_key="test"), limiter, user)
 
 

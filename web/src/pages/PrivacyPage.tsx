@@ -54,6 +54,14 @@ export function PrivacyPage() {
           Third parties &amp; meal photos
         </h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
+          Add food sends your search to Google Gemini when you pause typing.
+          Gemini suggests matches from our food list. The nutrition values come from that list.
+        </p>
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
+          We use Vercel Web Analytics to count visitors and page views. We remove query
+          strings and fragments from page URLs before sending them.
+        </p>
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
           When you upload a meal photo on the Log screen, getLifted strips EXIF camera and GPS
           location metadata, resizes the image, and sends the cleaned image to Google
           Gemini (Vision API) strictly to estimate dish names and servings. On the Log screen,

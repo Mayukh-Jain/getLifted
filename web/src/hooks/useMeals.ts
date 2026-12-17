@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ApiError,
@@ -124,14 +125,23 @@ export function useAnalyzeMeal() {
   });
 }
 
-export function useFoodSearch(query: string, similar = false) {
+export function useFoodSearch(query: string) {
   const { api, user, accessToken } = useAuth();
   const trimmed = query.trim();
+  const [settled, setSettled] = useState("");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(trimmed), 500);
+    return () => window.clearTimeout(timer);
+  }, [trimmed]);
 
   return useQuery<FoodAlternativeResponse[], ApiError>({
-    queryKey: ["foods-search", user?.id, trimmed, similar],
-    enabled: Boolean(accessToken && user?.id),
-    queryFn: () => api.searchFoods(trimmed, similar),
-    ...(similar && { retry: false, staleTime: Infinity, refetchOnWindowFocus: false }),
+    queryKey: ["foods-search", user?.id, trimmed, "gemini"],
+    enabled: Boolean(accessToken && user?.id && trimmed && trimmed === settled),
+    queryFn: () => api.searchFoods(trimmed, true),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }

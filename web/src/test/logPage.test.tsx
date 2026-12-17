@@ -372,8 +372,14 @@ describe("/log page", () => {
 
     expect(await screen.findByText("Could not read your photo")).toBeTruthy();
 
-    // User adds food manually and saves
-    fireEvent.click(await screen.findByRole("button", { name: "Add Roti (Whole Wheat)" }));
+    const searches = () => vi.mocked(fetch).mock.calls
+      .map(([url]) => String(url)).filter(url => url.includes("/api/v1/foods"));
+    expect(searches()).toEqual([]);
+    const input = screen.getByRole("searchbox");
+    fireEvent.change(input, { target: { value: "ro" } });
+    fireEvent.change(input, { target: { value: "roti" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Add Roti (Whole Wheat)" }, { timeout: 3000 }));
+    expect(searches()).toEqual([expect.stringContaining("/foods?q=roti&similar=true")]);
     fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
 
     await waitFor(() => {

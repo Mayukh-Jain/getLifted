@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -21,6 +22,12 @@ createRoot(rootElement).render(
       <AuthProvider>
         <BrowserRouter>
           <App />
+          {import.meta.env.PROD && (
+            <Analytics beforeSend={(event) => {
+              const url = new URL(event.url, window.location.origin);
+              return { ...event, url: url.origin + url.pathname };
+            }} />
+          )}
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

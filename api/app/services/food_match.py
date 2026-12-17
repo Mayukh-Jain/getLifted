@@ -19,7 +19,7 @@ def suggest_foods(
     limiter: DailyRateLimiter, user_id: UUID,
 ) -> list[FoodAlternativeResponse]:
     if not settings.gemini_api_key:
-        raise AppError(503, "food_search_disabled", "Gemini is unavailable. Use regular search.")
+        raise AppError(503, "food_search_disabled", "Gemini is unavailable. Please try again later.")
     foods = repo.list_foods()
     if not foods:
         return []
@@ -45,7 +45,7 @@ def suggest_foods(
         raw = _extract_gemini_text(response.json())
         indices = TypeAdapter(list[StrictInt]).validate_json(raw)
     except (ValueError, httpx.HTTPError, VisionInvalidOutputError) as exc:
-        raise AppError(502, "food_search_failed", "Gemini search failed. Try regular search.") from exc
+        raise AppError(502, "food_search_failed", "Gemini search failed. Please try again.") from exc
 
     matches = [foods[i] for i in dict.fromkeys(indices) if 0 <= i < len(foods)]
     return [
