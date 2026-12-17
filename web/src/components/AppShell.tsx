@@ -1,3 +1,4 @@
+import { Brand } from "../ui/Brand";
 import {useOutbox} from "../hooks/useOutbox";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../lib/authContext";
@@ -22,7 +23,7 @@ export function AppShell() {
   return <div data-layout={session && !setup ? "app" : "entry"} className={`mx-auto min-h-dvh px-4 pb-32 ${pathname === "/" ? "max-w-5xl" : "max-w-2xl"}`}>
     <header className="flex items-center justify-between py-4">
       <Link to="/" className="wordmark flex min-h-11 items-center gap-2 font-display text-3xl font-extrabold tracking-tight">
-        <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="#5B3DF5"/><path d="M9 22l8-10 3 8 7-9" stroke="#D6F74A" strokeWidth="4" fill="none"/></svg>getLifted
+        <Brand/>
       </Link>
       {session && (setup ? <button className="min-h-11" onClick={() => void signOut()}>Sign out</button> :
         <Link aria-label={`Settings · ${session.user.email?.slice(0, 2).toUpperCase() || "Me"}`} to="/settings" className="grid size-11 place-items-center rounded-full bg-ink font-bold text-white">

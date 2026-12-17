@@ -1,3 +1,4 @@
+import { Brand } from "../ui/Brand";
 import { useState } from "react";
 import {
   Button,
@@ -45,6 +46,13 @@ export function StyleguidePage() {
           Mobile-first tokens (8-pt spacing, 24 px cards, pill controls), high-contrast palette,
           and motion under 400 ms.
         </p>
+
+        <div className="brand-samples">
+          <div><Brand/></div>
+          <div><Brand plain/></div>
+          <div><Brand plain/></div>
+          <div><Brand plain/></div>
+        </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="rounded-2xl bg-violet p-3 text-xs font-bold text-white">

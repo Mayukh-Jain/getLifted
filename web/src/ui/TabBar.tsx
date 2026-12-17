@@ -1,3 +1,4 @@
+import { Brand } from "./Brand";
 import { motion } from "framer-motion";
 import { useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
@@ -26,7 +27,7 @@ export function TabBar({
   };
   const base = "flex w-full min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold";
   return <nav aria-label={ariaLabel} className={fixed ? "dock fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white" : ""}>
-    {fixed && <Link to="/" className="side-brand"><img src="/lifted.svg" alt=""/>getLifted</Link>}
+    {fixed && <Link to="/" className="side-brand"><Brand/></Link>}
     <ul className="mx-auto grid max-w-2xl grid-cols-5 py-2">
       {TAB_ITEMS.map(tab => {
         const content = <><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tab.key]} /></svg>{tab.label}</>;

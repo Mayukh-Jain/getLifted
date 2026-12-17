@@ -8,7 +8,16 @@ body::before {
 }
 #root {position:relative}
 .wordmark {letter-spacing:-.065em; font-size:2rem}
-.wordmark svg {transform:rotate(-8deg); width:33px}
+.wordmark img {width:1.15em;height:1.15em}
+.brand-samples {display:grid;gap:10px;margin-top:24px;font:800 1.4rem var(--font-display);letter-spacing:-.055em}
+.brand-samples > div {display:flex;align-items:center;justify-content:center;padding:20px 4px;border-radius:18px;color:white;background:#5b3df5}
+.brand-samples > div:first-child {grid-column:1/-1;background:#f4f1ff;color:#1b1433;font-size:2rem;gap:12px}
+.brand-samples img {width:1.6em}
+.brand-samples svg {color:#d6f74a}
+.brand-samples > div:nth-child(3) {background:#1b1433}
+.brand-samples > div:last-child {background:#d6f74a;color:#1b1433}
+.brand-samples > div:last-child svg {color:inherit}
+@media(min-width:600px){.brand-samples {grid-template-columns:repeat(3,1fr)}}
 header a[aria-label] {box-shadow:0 0 0 3px var(--night-bg,#fff),0 0 0 4px #8473ca55; font-size:.88rem}
 .panel {
   border:1px solid #806fbc29;
