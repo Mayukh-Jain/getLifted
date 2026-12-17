@@ -111,7 +111,7 @@ header a[aria-label] {box-shadow:0 0 0 3px var(--night-bg,#fff),0 0 0 4px #8473c
 .panel.meal-board {background:#ffb59e}
 .panel.streak-board {background:#d6f74a}
 .panel.streak-board::before {filter:brightness(.5);opacity:.28}
-.panel:is(.meal-board,.streak-board),.panel:is(.meal-board,.streak-board) :is(p,h1,h2,span) {color:#1b1433}
+.panel:is(.meal-board,.streak-board),.panel:is(.meal-board,.streak-board) :is(p,h1,h2,span,.text-ink,[class*="text-ink/"]) {color:#1b1433}
 .meal-board .uppercase {background:#1b1433!important;color:white!important}
 .streak-board > div:first-child > div:last-child {background:#f4ffd0;border:1px solid #1b143320}
 .screen[data-page="/plan"] fieldset:has(> details) {border-radius:23px;background:var(--night-surface,white);box-shadow:0 4px 22px #1b14330a;overflow:hidden}

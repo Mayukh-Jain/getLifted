@@ -2175,6 +2175,7 @@ export interface operations {
     search_foods_route_api_v1_foods_get: {
         parameters: {
             query?: {
+                similar?: boolean;
                 q?: string;
             };
             header?: never;

@@ -26,6 +26,7 @@ from app.schemas.meal import (
 )
 from app.schemas.profile import TargetsResponse
 from app.services.image_processing import MAX_IMAGE_BYTES
+from app.services.food_match import suggest_foods
 from app.services.meal_analyze_service import analyze_meal_photo
 from app.services.meal_service import (
     create_user_meal,
@@ -186,9 +187,14 @@ def read_meal_alternatives(
 def search_foods_route(
     _user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
     meal_repo: Annotated[MealRepository, Depends(get_meal_repo)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    limiter: Annotated[DailyRateLimiter, Depends(get_rate_limiter)],
+    similar: bool = False,
     q: Annotated[str, Query(max_length=100)] = "",
 ) -> list[FoodAlternativeResponse]:
     """Search the foods table by dish name."""
+    if similar and q.strip():
+        return suggest_foods(meal_repo, q.strip(), settings, limiter, _user_id)
     return search_food_catalog(meal_repo, query=q)
 
 

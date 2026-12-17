@@ -124,13 +124,14 @@ export function useAnalyzeMeal() {
   });
 }
 
-export function useFoodSearch(query: string, enabled: boolean = true) {
+export function useFoodSearch(query: string, similar = false) {
   const { api, user, accessToken } = useAuth();
   const trimmed = query.trim();
 
   return useQuery<FoodAlternativeResponse[], ApiError>({
-    queryKey: ["foods-search", user?.id, trimmed],
-    enabled: enabled && Boolean(accessToken && user?.id),
-    queryFn: () => api.searchFoods(trimmed),
+    queryKey: ["foods-search", user?.id, trimmed, similar],
+    enabled: Boolean(accessToken && user?.id),
+    queryFn: () => api.searchFoods(trimmed, similar),
+    ...(similar && { retry: false, staleTime: Infinity, refetchOnWindowFocus: false }),
   });
 }

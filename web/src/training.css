@@ -247,7 +247,7 @@ nav.dock button[aria-haspopup=dialog] {border-radius:50%;width:56px;min-height:5
   --edge:var(--night-surface,#e6e0f3);
   --deep:#3619aa;
 }
-.screen .panel.bg-white {background-color:var(--paper);border-color:var(--edge);box-shadow:none}
+.screen .panel.bg-white:where(:not(.scoreboard)) {background-color:var(--paper);border-color:var(--edge);box-shadow:none}
 body:has([data-page="/eat"],[data-page="/log"]) {background:var(--night-bg,#fffaf6)}
 body:has(.in-session,[data-page="/settings"]) {background:var(--night-bg,#fcfbff)}
 body:has(.in-session)::before {background:none}

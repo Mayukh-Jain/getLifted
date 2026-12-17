@@ -85,7 +85,7 @@ export interface LiftedApiClient {
   addWeight: (body: WeightCreateRequest) => Promise<WeightEntryResponse>;
   analyzeMeal: (image: File, description?: string, storePhoto?: boolean) => Promise<MealAnalyzeResponse>;
   getMealPhotoUrl: (path: string) => Promise<SignedPhotoUrlResponse>;
-  searchFoods: (query?: string) => Promise<FoodAlternativeResponse[]>;
+  searchFoods: (query?: string, similar?: boolean) => Promise<FoodAlternativeResponse[]>;
   listMeals: (date?: string) => Promise<MealLogResponse[]>;
   createMeal: (body: MealLogCreateRequest, replaceId?: string) => Promise<MealLogResponse>;
   deletePhoto: (path: string) => Promise<void>;
@@ -198,9 +198,9 @@ export function createApiClient(
       request<SignedPhotoUrlResponse>(
         `/api/v1/meals/photo-url?path=${encodeURIComponent(path)}`
       ),
-    searchFoods: (query = "") => {
+    searchFoods: (query = "", similar = false) => {
       const qs = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "";
-      return request<FoodAlternativeResponse[]>(`/api/v1/foods${qs}`);
+      return request<FoodAlternativeResponse[]>(`/api/v1/foods${qs}${similar && qs ? "&similar=true" : ""}`);
     },
     listMeals: (date) => {
       const query = date ? `?date=${encodeURIComponent(date)}` : "";

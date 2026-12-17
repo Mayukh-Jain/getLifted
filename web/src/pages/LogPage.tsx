@@ -76,14 +76,19 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
   const [photoPath, setPhotoPath] = useState<string | null>(editing ? initial?.photo_path ?? null : null);
   const [slot, setSlot] = useState<MealSlot>(initial?.slot ?? "lunch");
   const [items, setItems] = useState<DraftMealItem[]>(() => draftItems(initial));
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, updateQuery] = useState("");
+  const [similar, setSimilar] = useState(false);
+  const setSearchQuery = (value: string) => {
+    setSimilar(false);
+    updateQuery(value);
+  };
   const [replacingLocalId, setReplacingLocalId] = useState<string | null>(null);
   const [compressing, setCompressing] = useState(false);
   const [errorToast, setErrorToast] = useState<{ title: string; description: string } | null>(
     null
   );
 
-  const foodSearchQuery = useFoodSearch(searchQuery, true);
+  const foodSearchQuery = useFoodSearch(searchQuery, similar);
 
   useEffect(() => {
     if (!selectedFile) {
@@ -458,6 +463,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           <input
             autoFocus={new URLSearchParams(window.location.search).has("manual")}
             id="log-food-search"
+            maxLength={100}
             type="search"
             placeholder="Search roti, dal, paneer, eggs…"
             value={searchQuery}
@@ -467,6 +473,17 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
         </div>
 
         <div className="mt-3 flex flex-col gap-2">
+          {searchQuery.trim() && (
+            <div className="text-sm">
+              <button type="button" className="min-h-11 rounded-xl bg-lime px-4 font-bold"
+                onClick={() => setSimilar(!similar)}>
+                {similar ? "Back to search results" : "Find similar foods"}
+              </button>
+              <p className="mt-1">{similar
+                ? "Check the suggested food and serving before adding."
+                : "Find similar foods sends your search to Gemini."}</p>
+            </div>
+          )}
           {foodSearchQuery.isPending ? (
             <p className="text-xs font-bold text-ink/80" role="status">
               Searching foods…
@@ -480,7 +497,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
               No matching foods found. Try another word.
             </p>
           ) : (
-            (foodSearchQuery.data ?? []).slice(0, 6).map((food) => (
+            (foodSearchQuery.data ?? []).map((food) => (
               <div
                 key={food.food_id}
                 className="flex items-center justify-between gap-2 rounded-2xl border border-ink/15 bg-canvas px-3 py-2"
