@@ -16,3 +16,13 @@ self.addEventListener("fetch", event => {
     return response;
   })());
 });
+
+self.addEventListener("push", event => {
+  event.waitUntil(self.registration.showNotification("getLifted", {
+    body:"Your workout reminder",tag:"workout",icon:"/lifted.svg"
+  }));
+});
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow("/plan"));
+});

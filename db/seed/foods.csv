@@ -74,3 +74,24 @@ Mixed Vegetables (Stir-Fried),1 katori (150 g),110,3.2,12.0,5.5,veg|any
 Broccoli (Steamed),1 cup (150 g),52,3.6,10.8,0.6,veg|any
 Ghee,1 tsp (5 g),45,0.0,0.0,5.0,veg|any
 Olive Oil,1 tbsp (14 g),119,0.0,0.0,13.5,veg|any
+# USDA FoodData Central SR Legacy per 100 g. FDC ID in each name.
+Palak · boiled spinach (FDC 168463),100 g,23,2.97,3.75,0.26,veg|any
+Cooked millet (FDC 168871),100 g,119,3.51,23.67,1.0,veg|any
+Bhindi · boiled okra (FDC 169261),100 g,22,1.87,4.51,0.21,veg|any
+Aam · raw mango (FDC 169910),100 g,60,0.82,14.98,0.38,veg|any
+Rajgira · cooked amaranth (FDC 170683),100 g,102,3.8,18.69,1.58,veg|any
+Dahi · plain whole milk yogurt (FDC 171284),100 g,61,3.47,4.66,3.25,veg|any
+Masoor · boiled lentils (FDC 172421),100 g,116,9.02,20.13,0.38,veg|any
+Matki · boiled moth beans (FDC 172426),100 g,117,7.81,20.96,0.55,veg|any
+Hard-boiled egg (FDC 173424),100 g,155,12.58,1.12,10.61,egg|any
+Chana · boiled chickpeas (FDC 173757),100 g,164,8.86,27.42,2.59,veg|any
+Lobia · boiled black-eyed peas (FDC 173759),100 g,116,7.73,20.76,0.53,veg|any
+Moong · boiled mung beans (FDC 174257),100 g,105,7.02,19.15,0.38,veg|any
+Rajma · boiled red kidney beans (FDC 175194),100 g,127,8.67,22.8,0.5,veg|any
+Chawal · cooked long-grain white rice (FDC 168878),100 g,130,2.69,28.17,0.28,veg|any
+Brown rice · cooked long-grain (FDC 169704),100 g,123,2.74,25.58,0.97,veg|any
+Gobi · boiled cauliflower (FDC 170397),100 g,23,1.84,4.11,0.45,veg|any
+Matar · boiled green peas (FDC 170420),100 g,84,5.36,15.63,0.22,veg|any
+Roasted chicken breast · meat only (FDC 171477),100 g,165,31.02,0.0,3.57,any
+Moongphali · dry roasted peanuts (FDC 173806),100 g,587,24.35,21.26,49.66,veg|any
+Soybeans · boiled with salt (FDC 174299),100 g,172,18.21,8.36,8.97,veg|any

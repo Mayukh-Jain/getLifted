@@ -1,3 +1,4 @@
+import { SportArt } from "../components/SportArt";
 import { useEffect, useState, type FormEvent } from "react";
 import { getSupabaseClient } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
@@ -70,25 +71,21 @@ const GOAL_CARDS: ReadonlyArray<{
   value: ProfileCreateRequest["goal"];
   title: string;
   subtitle: string;
-  badge: string;
 }> = [
   {
     value: "strength",
     title: "Get stronger",
     subtitle: "Heavy compound lifts, 3–6 reps, longer rests.",
-    badge: "Strength",
   },
   {
     value: "ripped",
     title: "Get ripped",
     subtitle: "Trim fat and keep muscle, 6–12 reps.",
-    badge: "Lean",
   },
   {
     value: "fit",
     title: "Feel great",
     subtitle: "Steady energy and consistency, 8–15 reps.",
-    badge: "All-round",
   },
 ];
 
@@ -139,6 +136,7 @@ export function SetupPage() {
 
   const [authMode, setAuthMode] = useState<"signup" | "signin">("signup");
   const [email, setEmail] = useState("");
+  const [imperial,setImperial] = useState(false);
   const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -219,7 +217,7 @@ export function SetupPage() {
       (item) => item.key === draft.equipmentPreset
     );
     const equipmentTags = preset ? preset.tags : ["bodyweight", "dumbbell"];
-    await createProfile.mutateAsync({
+    const generated = await createProfile.mutateAsync({
       height_cm: Number(draft.heightCm),
       weight_kg: Number(draft.weightKg),
       age: Number(draft.age),
@@ -235,7 +233,7 @@ export function SetupPage() {
       window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     }
     // Intentionally do NOT trigger confetti here (saved for workout completion / meal save).
-    navigate("/plan", { replace: true });
+    navigate("/plan", { replace: true, state: { welcome: generated.plan.id } });
   };
 
   const validateAccountInputs = (): boolean => {
@@ -344,7 +342,7 @@ export function SetupPage() {
           Welcome back
         </span>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">
-          Sign in to Lifted
+          Sign in to getLifted
         </h1>
         <p className="mt-1 text-sm font-semibold text-ink/80">
           Pick up your weekly plan and meal log where you left off.
@@ -515,6 +513,11 @@ export function SetupPage() {
                 aria-describedby={stepErrors.heightCm ? "setup-height-error" : undefined}
                 className="mt-1 min-h-[44px] w-full rounded-2xl border-2 border-ink/20 bg-canvas px-4 py-2 text-base font-bold text-ink"
               />
+              <input className="measure-ruler" type="range" aria-label="Adjust height" min="100" max="250" step="1"
+                value={draft.heightCm || 100} onChange={event => {
+                  setDraft({...draft,heightCm:event.target.value});
+                  clearFieldError("heightCm");
+                }}/>
               {stepErrors.heightCm ? (
                 <p id="setup-height-error" role="alert" className="mt-1 text-xs font-bold text-ink">
                   {stepErrors.heightCm}
@@ -540,6 +543,11 @@ export function SetupPage() {
                 aria-describedby={stepErrors.weightKg ? "setup-weight-error" : undefined}
                 className="mt-1 min-h-[44px] w-full rounded-2xl border-2 border-ink/20 bg-canvas px-4 py-2 text-base font-bold text-ink"
               />
+              <input className="measure-ruler" type="range" aria-label="Adjust weight" min="30" max="300" step="0.5"
+                value={draft.weightKg || 30} onChange={event => {
+                  setDraft({...draft,weightKg:event.target.value});
+                  clearFieldError("weightKg");
+                }}/>
               {stepErrors.weightKg ? (
                 <p id="setup-weight-error" role="alert" className="mt-1 text-xs font-bold text-ink">
                   {stepErrors.weightKg}
@@ -548,6 +556,10 @@ export function SetupPage() {
             </div>
 
             <div>
+              <button type="button" aria-pressed={imperial} className="unit-toggle" onClick={() => setImperial(!imperial)}>
+                {imperial ? "Hide ft/in and lb" : "Show ft/in and lb"}
+              </button>
+              {imperial && <output className="block font-bold mb-3">{Math.floor(Math.round(Number(draft.heightCm)/2.54)/12)} ft {Math.round(Number(draft.heightCm)/2.54)%12} in · {(Number(draft.weightKg)*2.20462262).toFixed(1)} lb</output>}
               <label htmlFor="setup-age" className="block text-sm font-bold text-ink">
                 Age (years)
               </label>
@@ -645,13 +657,7 @@ export function SetupPage() {
                 >
                   <div className="flex w-full items-center justify-between gap-2">
                     <span className="font-display text-lg font-extrabold">{card.title}</span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
-                        isSelected ? "bg-lime text-ink" : "bg-white text-ink"
-                      }`}
-                    >
-                      {card.badge}
-                    </span>
+                    <SportArt kind={card.value}/>
                   </div>
                   <span
                     className={`mt-1 text-xs font-semibold ${
@@ -735,6 +741,7 @@ export function SetupPage() {
                           : "border-ink/15 bg-canvas text-ink hover:border-ink/35"
                       }`}
                     >
+                      <SportArt kind={preset.key}/>
                       <span className="font-display text-sm font-extrabold">{preset.label}</span>
                       <span
                         className={`text-xs font-semibold ${

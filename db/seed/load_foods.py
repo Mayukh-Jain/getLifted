@@ -157,9 +157,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="SQLAlchemy database URL (defaults to DATABASE_URL env var or settings)",
     )
+    parser.add_argument("--fdc-only", action="store_true", help="Load only FoodData Central rows.")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     rows = load_foods_csv(Path(args.csv))
+    if args.fdc_only:
+        rows = [row for row in rows if "(FDC " in row.name]
     db_url = _resolve_database_url(args.database_url)
 
     engine = create_engine(db_url)

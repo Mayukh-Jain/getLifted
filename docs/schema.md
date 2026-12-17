@@ -1,4 +1,4 @@
-# Lifted PostgreSQL Schema
+# getLifted PostgreSQL Schema
 
 Source of truth:
 - SQL migration: [0001_initial_schema.sql](../db/migrations/0001_initial_schema.sql)

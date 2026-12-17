@@ -1,4 +1,7 @@
+import {Measurements} from "../components/Measurements";
+import {Weekly} from "../components/Weekly";
 import { todayIso as todayLocalIso, addDaysIso } from "../lib/calendar";
+import { Activity } from "../components/Activity";
 import { LiftHistory } from "../components/LiftHistory";
 import { weekSummary } from "../lib/week";
 import { motion } from "framer-motion";
@@ -23,6 +26,7 @@ export function ProgressPage() {
   const logsQuery = useWorkoutLogs(weekStart, weekEnd);
   const addWeight = useAddWeight();
 
+  const [period,setPeriod] = useState(0);
   const [historyId,setHistoryId] = useState<string>();
   const [addingWeight, setAddingWeight] = useState(() => new URLSearchParams(window.location.search).has("weight"));
   const [weightInput, setWeightInput] = useState<string>("");
@@ -119,6 +123,7 @@ export function ProgressPage() {
     return null;
   }
 
+  const weights = progress.weights.filter(entry => !period || entry.date >= addDaysIso(todayLocalIso(),1-period));
   const streakDays = progress.streak_days;
   const daysPlanned =
     progress.weekly_days_planned > 0 ? progress.weekly_days_planned : fallbackWeekly.planned;
@@ -221,6 +226,9 @@ export function ProgressPage() {
         </div>
       </Card>
 
+      <Weekly/>
+      <Measurements/>
+      <Activity trained={daysTrained} planned={daysPlanned} streak={streakDays}/>
       {plan && <Card variant="white" className="p-5">
         <h2 className="text-xl font-bold">Training calendar</h2>
         {logsQuery.isPending ? <p role="status">Loading sets…</p> : logsQuery.isError ?
@@ -326,7 +334,8 @@ export function ProgressPage() {
         ) : null}
 
         <div className="mt-4">
-          {progress.weights.length === 0 ? (
+          <div className="periods">{[30,90,365,0].map((n,i) => <button key={n} aria-pressed={period===n} onClick={() => setPeriod(n)}>{["30D","90D","1Y","All"][i]}</button>)}</div>
+          {weights.length === 0 ? (
             <div className="rounded-2xl bg-canvas p-4">
               <p className="text-sm font-bold text-ink">No bodyweight entries yet</p>
               <p className="mt-1 text-xs font-semibold text-ink/80">
@@ -334,7 +343,7 @@ export function ProgressPage() {
               </p>
             </div>
           ) : (
-            <WeightLineChart entries={progress.weights} />
+            <WeightLineChart key={period} entries={weights} />
           )}
         </div>
       </Card>

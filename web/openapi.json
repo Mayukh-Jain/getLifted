@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lifted API",
-    "description": "Lifted API for personalized workout plans, nutrition targets, and meal logging.",
+    "description": "getLifted API for personalized workout plans, nutrition targets, and meal logging.",
     "version": "0.1.0"
   },
   "paths": {
@@ -672,6 +672,245 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/workout-logs/{log_id}": {
+      "delete": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Delete Workout Log",
+        "description": "Undo one saved set.",
+        "operationId": "delete_workout_log_api_v1_workout_logs__log_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Log Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exercises": {
+      "get": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Exercise Library",
+        "operationId": "exercise_library_api_v1_exercises_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseRecord"
+                  },
+                  "type": "array",
+                  "title": "Response Exercise Library Api V1 Exercises Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plans/flex": {
+      "post": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Adjust Session",
+        "operationId": "adjust_session_api_v1_plans_flex_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlexRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/plan-exercises/{item_id}/target": {
+      "get": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Suggest Target",
+        "operationId": "suggest_target_api_v1_plan_exercises__item_id__target_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Before"
+            }
+          },
+          {
+            "name": "effort",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Effort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Target"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Suggest Target Api V1 Plan Exercises  Item Id  Target Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reminder": {
+      "put": {
+        "tags": [
+          "plans & workouts"
+        ],
+        "summary": "Reminder",
+        "operationId": "reminder_api_v1_reminder_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Reminder"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1794,6 +2033,52 @@
         "title": "ExerciseLastWeightResponse",
         "description": "Most recent logged weight and reps for an exercise."
       },
+      "ExerciseRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "muscle_group": {
+            "type": "string",
+            "title": "Muscle Group"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment"
+          },
+          "movement_type": {
+            "type": "string",
+            "title": "Movement Type",
+            "default": "compound"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions",
+            "default": ""
+          },
+          "injury_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Injury Tags",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "muscle_group",
+          "equipment"
+        ],
+        "title": "ExerciseRecord"
+      },
       "ExperienceLevel": {
         "type": "string",
         "enum": [
@@ -1803,6 +2088,52 @@
         ],
         "title": "ExperienceLevel",
         "description": "Training experience levels supported by the plan generator."
+      },
+      "FlexRequest": {
+        "properties": {
+          "day_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Day Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "short",
+              "home",
+              "occupied",
+              "move",
+              "recover",
+              "template"
+            ],
+            "title": "Action"
+          },
+          "equipment": {
+            "type": "string",
+            "title": "Equipment",
+            "default": ""
+          },
+          "template": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Template"
+          },
+          "apply": {
+            "type": "boolean",
+            "title": "Apply",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "day_id",
+          "action"
+        ],
+        "title": "FlexRequest"
       },
       "FoodAlternativeResponse": {
         "properties": {
@@ -2363,6 +2694,32 @@
         "title": "PlanResponse",
         "description": "Serialized weekly workout plan."
       },
+      "Preview": {
+        "properties": {
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Moves"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "moves"
+        ],
+        "title": "Preview"
+      },
       "ProfileBundleResponse": {
         "properties": {
           "profile": {
@@ -2864,6 +3221,43 @@
         "title": "RecommendedMealSlotResponse",
         "description": "Recommended meal slot with food items and macro totals."
       },
+      "Reminder": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Endpoint"
+          },
+          "zone": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Zone"
+          },
+          "minute": {
+            "type": "integer",
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Minute"
+          },
+          "weekdays": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "zone",
+          "minute",
+          "weekdays"
+        ],
+        "title": "Reminder"
+      },
       "SexType": {
         "type": "string",
         "enum": [
@@ -2897,6 +3291,29 @@
         ],
         "title": "SignedPhotoUrlResponse",
         "description": "Short-lived signed URL for viewing a private meal photo."
+      },
+      "Target": {
+        "properties": {
+          "kg": {
+            "type": "number",
+            "title": "Kg"
+          },
+          "reps": {
+            "type": "integer",
+            "title": "Reps"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kg",
+          "reps",
+          "reason"
+        ],
+        "title": "Target"
       },
       "TargetsResponse": {
         "properties": {

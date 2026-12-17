@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Runtime settings for the Lifted FastAPI backend."""
+    """Runtime settings for the getLifted FastAPI backend."""
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -14,7 +14,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Lifted API"
+    app_name: str = "getLifted API"
+    vapid_subject: str = ""
+    vapid_private_key: str = ""
+    vapid_public_key: str = ""
     environment: str = "development"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     database_url: str = "postgresql+psycopg2://postgres:postgres@localhost:5432/getlifted"

@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { TAB_ITEMS, type TabKey } from "./tokens";
@@ -25,6 +26,7 @@ export function TabBar({
   };
   const base = "flex w-full min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold";
   return <nav aria-label={ariaLabel} className={fixed ? "dock fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-white" : ""}>
+    {fixed && <Link to="/" className="side-brand"><img src="/lifted.svg" alt=""/>getLifted</Link>}
     <ul className="mx-auto grid max-w-2xl grid-cols-5 py-2">
       {TAB_ITEMS.map(tab => {
         const content = <><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[tab.key]} /></svg>{tab.label}</>;
@@ -33,11 +35,15 @@ export function TabBar({
             <button type="button" aria-haspopup={onSelect ? undefined : "dialog"} aria-current={activeTab === tab.key ? "page" : undefined}
               className={`${base} ${tab.key === "log" ? "bg-violet text-white" : activeTab === tab.key ? "bg-canvas" : ""}`}
               onClick={() => onSelect ? onSelect(tab.key) : dialog.current?.showModal()}>{content}</button> :
-            <NavLink end to={tab.to} className={({isActive}) => `${base} ${isActive ? "bg-canvas text-violet" : ""}`}>{content}</NavLink>}
+            <NavLink end to={tab.to} className={({isActive}) => `${base} ${isActive ? "bg-canvas text-violet" : ""}`}>{({isActive}) => <>
+              {isActive && <motion.span className="nav-marker" layoutId="dock-marker" transition={{type:"spring",stiffness:400,damping:36}}/>}
+              {content}</>}</NavLink>}
         </li>;
       })}
     </ul>
     {!onSelect && <dialog onClick={event => {if (event.target === dialog.current && event.clientY < event.currentTarget.getBoundingClientRect().top) dialog.current.close();}} ref={dialog} aria-label="Quick log" className="m-auto mb-0 w-full max-w-lg rounded-t-3xl bg-white p-5 text-ink backdrop:bg-ink/50">
+      <motion.button aria-label="Dismiss quick log" className="grip" drag="y" dragConstraints={{top:0,bottom:0}} dragElastic={.35}
+        onDragEnd={(_,info) => { if (info.offset.y > 58) dialog.current?.close(); }} onClick={() => dialog.current?.close()}/>
       <div className="flex items-center justify-between"><h2 className="text-2xl font-bold">Quick log</h2>
         <button className="p-3" onClick={() => dialog.current?.close()}>Close</button></div>
       {([["/log", "Scan a meal"], ["/log?manual=1", "Search foods"], ["/progress?weight=1", "Log bodyweight"], ["/plan", "Log workout"]] as const).map(([to,label]) =>

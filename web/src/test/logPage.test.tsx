@@ -273,7 +273,7 @@ describe("/log page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Eat for your goal")).toBeTruthy();
+      expect(screen.getByRole("heading", {name:"Daily nutrition"})).toBeTruthy();
     });
     expect(savedMeals).toHaveLength(1);
     expect(savedMeals[0]?.slot).toBe("dinner");
@@ -377,7 +377,7 @@ describe("/log page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
 
     await waitFor(() => {
-      expect(screen.getByText("Eat for your goal")).toBeTruthy();
+      expect(screen.getByRole("heading", {name:"Daily nutrition"})).toBeTruthy();
     });
     expect(savedMeals).toHaveLength(1);
   });

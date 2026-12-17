@@ -60,11 +60,11 @@ def test_user_owned_foreign_keys_cascade_on_delete() -> None:
 
 
 def test_alembic_script_directory_loads_head_revision() -> None:
-    """Alembic configuration resolves 0004_workout_sets cleanly."""
+    """Alembic configuration resolves 0006_weekly cleanly."""
     cfg = Config(str(ALEMBIC_INI))
     cfg.set_main_option("script_location", str(REPO_ROOT / "api" / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_current_head() == "0004_workout_sets"
+    assert script.get_current_head() == "0006_weekly"
 
 
 def test_alembic_offline_sql_renders_cleanly(capsys: pytest.CaptureFixture[str]) -> None:
@@ -77,6 +77,9 @@ def test_alembic_offline_sql_renders_cleanly(capsys: pytest.CaptureFixture[str])
     )
     command.upgrade(cfg, "head", sql=True)
     rendered = capsys.readouterr().out
+    for table in ("weekly_reports","workout_reminders"):
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" in rendered
+        assert f"CREATE TABLE {table}" in rendered
     assert "CREATE TABLE profiles" in rendered
     assert "CREATE TYPE goal_type AS ENUM" in rendered
     assert "CREATE TYPE day_kind_v2 AS ENUM" in rendered

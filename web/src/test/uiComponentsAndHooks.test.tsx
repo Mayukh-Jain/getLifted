@@ -102,7 +102,7 @@ describe("UI components, reduced motion, and /styleguide coverage", () => {
     );
 
     expect(
-      await screen.findByRole("heading", { name: "Lifted UI Styleguide" })
+      await screen.findByRole("heading", { name: "getLifted UI Styleguide" })
     ).toBeTruthy();
   });
 });

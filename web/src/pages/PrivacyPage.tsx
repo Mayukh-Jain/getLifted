@@ -24,7 +24,7 @@ export function PrivacyPage() {
           Your data &amp; privacy
         </h1>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
-          Lifted stores only what is needed to build your weekly workout plan, suggest
+          getLifted stores only what is needed to build your weekly workout plan, suggest
           daily meals, and track your logged progress. Nutrition figures are estimates,
           not medical advice.
         </p>
@@ -54,7 +54,7 @@ export function PrivacyPage() {
           Third parties &amp; meal photos
         </h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
-          When you upload a meal photo on the Log screen, Lifted strips EXIF camera and GPS
+          When you upload a meal photo on the Log screen, getLifted strips EXIF camera and GPS
           location metadata, resizes the image, and sends the cleaned image to Google
           Gemini (Vision API) strictly to estimate dish names and servings. On the Log screen,
           photo storage is off by default. If you opt in, the image is stored at analysis time,
@@ -66,6 +66,13 @@ export function PrivacyPage() {
 
       <Card variant="white" className="p-5">
         <h2 className="font-display text-xl font-extrabold text-ink">
+          Device storage and reminders
+        </h2>
+        <p>Measurements, workout notes, readiness, effort, recipes, preferences, water and queued sets stay in this browser. Queued sets sync after reconnecting. Progress photos are encrypted with your passphrase and stay on this device. Clearing site data removes local records. People with access to this browser can read unencrypted device data.</p>
+        <p>If you enable reminders, the server stores your push endpoint, time zone, weekdays and time. Your browser’s push provider delivers a generic notification. Turn reminders off in Settings before leaving a shared device.</p>
+      </Card>
+      <Card variant="white" className="p-5">
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
           How to delete everything
         </h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">

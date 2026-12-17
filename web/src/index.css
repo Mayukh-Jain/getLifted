@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./studio.css";
+@import "./training.css";
 
 @theme {
   --color-canvas: #F4F1FF;

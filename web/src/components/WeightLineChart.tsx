@@ -37,6 +37,7 @@ function formatShortDate(isoDate: string): string {
 }
 
 export function WeightLineChart({ entries, label = "Bodyweight" }: WeightLineChartProps) {
+  const [cursor,setCursor] = useState<number>();
   const [showTable, setShowTable] = useState(false);
   const titleId = useId();
   const descId = useId();
@@ -109,7 +110,15 @@ export function WeightLineChart({ entries, label = "Bodyweight" }: WeightLineCha
           viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
           role="img"
           aria-labelledby={`${titleId} ${descId}`}
-          className="h-36 w-full overflow-visible"
+          className="trend h-36 w-full overflow-visible"
+          onPointerMove={event => {
+            const matrix = event.currentTarget.getScreenCTM();
+            if (!matrix || !points.length) return;
+            const x = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()).x;
+            setCursor(points.reduce((closest,point,index) =>
+              Math.abs(point.x-x) < Math.abs((points[closest]?.x ?? 0)-x) ? index : closest,0));
+          }}
+          onPointerLeave={event => { if (event.pointerType === "mouse") setCursor(undefined); }}
         >
           <title id={titleId}>{label} trend chart</title>
           <desc id={descId}>{chartDescription}</desc>
@@ -177,10 +186,11 @@ export function WeightLineChart({ entries, label = "Bodyweight" }: WeightLineCha
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
-              points={polylinePoints}
+              pathLength={1} points={polylinePoints}
             />
           ) : null}
 
+          {cursor !== undefined && points[cursor] && <line x1={points[cursor].x} x2={points[cursor].x} y1="10" y2="110" stroke="currentColor" strokeDasharray="3 3"/>}
           {/* Data points */}
           {points.map((pt) => (
             <g key={pt.entry.date}>
@@ -225,6 +235,8 @@ export function WeightLineChart({ entries, label = "Bodyweight" }: WeightLineCha
             </text>
           ) : null}
         </svg>
+        {cursor !== undefined && sorted[cursor] && <output>{sorted[cursor].date} · {sorted[cursor].weight_kg} kg</output>}
+        {sorted.length > 1 && <input type="range" className="chart-cursor" aria-label={label + " history point"} min={0} max={sorted.length-1} value={cursor ?? sorted.length-1} onChange={event => setCursor(Number(event.target.value))}/>}
 
         {sorted.length === 1 ? (
           <p className="mt-1 text-center text-xs font-semibold text-ink/75">

@@ -3,7 +3,7 @@
 from typing import Protocol
 import uuid
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from app.db.models import MealLog, Plan, PlanDay, PlanExercise, Profile, Target, Weight, WorkoutLog
@@ -37,10 +37,14 @@ class SqlAlchemyAccountRepository:
         }
         queries["plan_days"] = select(PlanDay.__table__).where(PlanDay.plan_id.in_(plans))
         queries["plan_exercises"] = select(PlanExercise.__table__).where(PlanExercise.plan_day_id.in_(days))
-        return {
+        reports = self._session.execute(text("SELECT * FROM weekly_reports WHERE user_id=:uid"),{"uid":user_id})
+        result = {
             name: [dict(row) for row in self._session.execute(query).mappings()]
             for name, query in queries.items()
         }
+
+        result["weekly_reports"] = [dict(row) for row in reports.mappings()]
+        return result
 
     def list_user_photo_paths(self, user_id: uuid.UUID) -> list[str]:
         rows = self._session.scalars(
@@ -53,6 +57,8 @@ class SqlAlchemyAccountRepository:
 
     def delete_user_data(self, user_id: uuid.UUID) -> None:
         # Plans delete cascades through plan_days -> plan_exercises and workout_logs.
+        self._session.execute(text("DELETE FROM weekly_reports WHERE user_id=:uid"),{"uid":user_id})
+        self._session.execute(text("DELETE FROM workout_reminders WHERE user_id=:uid"),{"uid":user_id})
         self._session.execute(delete(MealLog).where(MealLog.user_id == user_id))
         self._session.execute(delete(WorkoutLog).where(WorkoutLog.user_id == user_id))
         self._session.execute(delete(Weight).where(Weight.user_id == user_id))

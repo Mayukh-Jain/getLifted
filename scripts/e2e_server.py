@@ -120,7 +120,7 @@ def build_e2e_app():
     use_postgres = os.getenv("E2E_USE_POSTGRES", "0") == "1" and bool(database_url)
 
     settings = Settings(
-        app_name="Lifted E2E API",
+        app_name="getLifted E2E API",
         environment="development",
         cors_origins="http://127.0.0.1:4173,http://localhost:4173,http://127.0.0.1:5173,http://localhost:5173",
         database_url=database_url or f"sqlite:///{SQLITE_DB_PATH}",

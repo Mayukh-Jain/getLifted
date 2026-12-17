@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Protocol
 import uuid
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
@@ -43,6 +43,10 @@ class WorkoutRepository(Protocol):
     def get_current_plan(self, user_id: uuid.UUID) -> PlanResponse | None:
         """Return the user's active plan with joined exercise details, or None."""
 
+    def apply_flex(self, user_id: uuid.UUID, day_id: uuid.UUID, other_id: uuid.UUID | None,
+                   moves: list[EnginePlanExercise]) -> None:
+        ...
+
     def replace_current_plan(
         self,
         user_id: uuid.UUID,
@@ -79,6 +83,9 @@ class WorkoutRepository(Protocol):
         payload: WorkoutLogCreateRequest,
     ) -> WorkoutLogResponse:
         """Insert or update a workout log keyed by (user_id, plan_exercise_id, date)."""
+
+    def remove_set(self, user_id: uuid.UUID, log_id: uuid.UUID) -> bool:
+        """Remove one owned set."""
 
     def list_workout_logs(
         self,
@@ -208,6 +215,39 @@ class SqlAlchemyWorkoutRepository:
             )
         )
         return _to_plan_response(plan) if plan is not None else None
+
+    def apply_flex(self, user_id: uuid.UUID, day_id: uuid.UUID, other_id: uuid.UUID | None,
+                   moves: list[EnginePlanExercise]) -> None:
+        ids = [day_id,other_id] if other_id else [day_id]
+        days = {day.id: day for day in self._session.scalars(
+            select(PlanDay).join(Plan).where(Plan.user_id==user_id,Plan.status=="active",
+            PlanDay.id.in_(ids)).order_by(PlanDay.id).with_for_update())}
+        if len(days)!=len(ids):
+            raise ValueError("Plan changed. Reload before adjusting.")
+        rows = list(self._session.scalars(select(PlanExercise).where(
+            PlanExercise.plan_day_id.in_(ids)).with_for_update()))
+        if self._session.scalar(select(WorkoutLog.id).where(
+                WorkoutLog.plan_exercise_id.in_([x.id for x in rows]))):
+            raise ValueError("Started sessions cannot be replaced.")
+        if other_id:
+            days[day_id].kind, days[other_id].kind = days[other_id].kind, days[day_id].kind
+            for row in rows:
+                row.position += 1000
+            self._session.flush()
+            for row in rows:
+                row.position -= 1000
+                row.plan_day_id = other_id if row.plan_day_id==day_id else day_id
+        else:
+            for row in rows:
+                self._session.delete(row)
+            self._session.flush()
+            if not moves:
+                days[day_id].kind=DayKind.REST
+            for i,item in enumerate(moves):
+                self._session.add(PlanExercise(plan_day_id=day_id,exercise_id=uuid.UUID(item.exercise.id),
+                    position=i,sets=item.sets,rep_min=item.rep_min,rep_max=item.rep_max,rest_s=item.rest_s))
+        self._session.flush()
+        self._session.expire_all()
 
     def replace_current_plan(
         self,
@@ -350,6 +390,14 @@ class SqlAlchemyWorkoutRepository:
             weight_kg=float(row.weight_kg),
             created_at=row.created_at,
         )
+
+    def remove_set(self, user_id: uuid.UUID, log_id: uuid.UUID) -> bool:
+        removed = self._session.scalar(
+            delete(WorkoutLog)
+            .where(WorkoutLog.id == log_id, WorkoutLog.user_id == user_id)
+            .returning(WorkoutLog.id)
+        )
+        return removed is not None
 
     def list_workout_logs(
         self,

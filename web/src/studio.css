@@ -175,14 +175,14 @@ nav.dock {inset-inline:10px; margin-inline:auto; max-width:600px; bottom:calc(9p
 .calendar-row:has([data-status=Completed]) time {background:#d6f74a; color:#1b1433}
 .calendar-row:has([data-status=Partial]) time {background:#a8e4ff; color:#1b1433}
 .calendar-row > span {font-size:1.25rem}
-.screen [aria-expanded]:has(> span) {font-size:.875rem; padding-inline:0}
-.screen [aria-expanded]:has(> span)::after {content:"⌄";font-size:1rem; margin-top:-4px}
-.screen [aria-expanded=true]:has(> span)::after {transform:rotate(180deg)}
+.screen[data-page="/plan"] [aria-expanded]:has(> span) {font-size:.875rem; padding-inline:0}
+.screen[data-page="/plan"] [aria-expanded]:has(> span)::after {content:"⌄";font-size:1rem; margin-top:-4px}
+.screen[data-page="/plan"] [aria-expanded=true]:has(> span)::after {transform:rotate(180deg)}
 @media (prefers-reduced-motion:no-preference) {
   .camera-target svg,.calendar-row > span {transition:transform .24s ease-out}
   .camera-target:hover svg {transform:rotate(8deg) scale(1.07)}
   .calendar-row:hover > span {transform:translate(2px,-2px)}
-  .screen [aria-expanded=true]+div {animation:arrive .21s ease-out}
+  .screen[data-page="/plan"] [aria-expanded=true]+div {animation:arrive .21s ease-out}
 }
 
 @media(max-width:360px) {

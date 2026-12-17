@@ -176,6 +176,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workout-logs/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Workout Log
+         * @description Undo one saved set.
+         */
+        delete: operations["delete_workout_log_api_v1_workout_logs__log_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exercise Library */
+        get: operations["exercise_library_api_v1_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans/flex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adjust Session */
+        post: operations["adjust_session_api_v1_plans_flex_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-exercises/{item_id}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest Target */
+        get: operations["suggest_target_api_v1_plan_exercises__item_id__target_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reminder */
+        put: operations["reminder_api_v1_reminder_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/targets": {
         parameters: {
             query?: never;
@@ -520,12 +608,63 @@ export interface components {
              */
             hit_top_rep_range: boolean;
         };
+        /** ExerciseRecord */
+        ExerciseRecord: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Muscle Group */
+            muscle_group: string;
+            /** Equipment */
+            equipment: string;
+            /**
+             * Movement Type
+             * @default compound
+             */
+            movement_type: string;
+            /**
+             * Instructions
+             * @default
+             */
+            instructions: string;
+            /**
+             * Injury Tags
+             * @default []
+             */
+            injury_tags: string[];
+        };
         /**
          * ExperienceLevel
          * @description Training experience levels supported by the plan generator.
          * @enum {string}
          */
         ExperienceLevel: "beginner" | "intermediate" | "advanced";
+        /** FlexRequest */
+        FlexRequest: {
+            /**
+             * Day Id
+             * Format: uuid
+             */
+            day_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "short" | "home" | "occupied" | "move" | "recover" | "template";
+            /**
+             * Equipment
+             * @default
+             */
+            equipment: string;
+            /** Template */
+            template?: string[];
+            /**
+             * Apply
+             * @default false
+             */
+            apply: boolean;
+        };
         /**
          * FoodAlternativeResponse
          * @description Alternative food from the foods catalog for swapping a meal slot.
@@ -814,6 +953,12 @@ export interface components {
             /** Days */
             days: components["schemas"]["PlanDayResponse"][];
         };
+        /** Preview */
+        Preview: {
+            /** Moves */
+            moves: string[];
+            plan?: components["schemas"]["PlanResponse"] | null;
+        };
         /**
          * ProfileBundleResponse
          * @description Combined profile, computed targets, and active weekly plan.
@@ -1050,6 +1195,17 @@ export interface components {
             /** Items */
             items: components["schemas"]["RecommendedFoodItem"][];
         };
+        /** Reminder */
+        Reminder: {
+            /** Endpoint */
+            endpoint: string;
+            /** Zone */
+            zone: string;
+            /** Minute */
+            minute: number;
+            /** Weekdays */
+            weekdays: number[];
+        };
         /**
          * SexType
          * @description Biological sex options used for calorie/target formulas.
@@ -1067,6 +1223,15 @@ export interface components {
             signed_url: string;
             /** Expires In S */
             expires_in_s: number;
+        };
+        /** Target */
+        Target: {
+            /** Kg */
+            kg: number;
+            /** Reps */
+            reps: number;
+            /** Reason */
+            reason: string;
         };
         /**
          * TargetsResponse
@@ -1727,6 +1892,153 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_workout_log_api_v1_workout_logs__log_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exercise_library_api_v1_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseRecord"][];
+                };
+            };
+        };
+    };
+    adjust_session_api_v1_plans_flex_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlexRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_target_api_v1_plan_exercises__item_id__target_get: {
+        parameters: {
+            query: {
+                before: string;
+                effort: string;
+            };
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Target"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reminder_api_v1_reminder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["Reminder"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,3 +1,6 @@
+import { useSwipe } from "../hooks/useSwipe";
+import { motion } from "framer-motion";
+import { SportArt } from "../components/SportArt";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { usePlan, useProgress, useWorkoutLogs } from "../hooks/usePlan";
@@ -17,6 +20,7 @@ export function HomePage() {
   const meals = useMeals(today);
   const [preview, setPreview] = useState<number>();
   const selected = preview ?? todayWeekdayIndex();
+  const swipe = useSwipe(delta => {if (plan.data) setPreview((selected+delta+7)%7);});
   const start = plan.data?.week_start;
   const logs = useWorkoutLogs(start, start && addDaysIso(start, 6));
   const date = start ? addDaysIso(start,selected) : today;
@@ -25,14 +29,28 @@ export function HomePage() {
   const done = day?.exercises.filter(ex => logs.data?.some(log =>
     log.plan_exercise_id === ex.id && log.date === date && log.set_no === ex.sets)).length ?? 0;
   const started = day?.exercises.some(ex => logs.data?.some(row => row.date === date && row.plan_exercise_id === ex.id));
-  const name = user?.user_metadata?.full_name;
+  const name = user?.user_metadata?.full_name ?? user?.user_metadata?.name;
+  const week = progress.data;
+  const left = week ? week.weekly_days_planned - week.weekly_days_trained : 0;
   const failed = [plan,progress,targets,meals,logs].filter(q => q.isError);
-  const workoutLink = day && day.kind !== "rest" && done < day.exercises.length ? "/plan?active=1" : "/plan";
+  const workoutLink = date === today && day && day.kind !== "rest" && done < day.exercises.length ? "/plan?active=1" : "/plan";
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const finished = !!day && done > 0 && done === day.exercises.length;
+  const art = finished ? "won" : day?.kind ?? "full";
+  const minutes = Math.round((day?.exercises.reduce((sum,ex) =>
+    sum + ex.sets * 45 + Math.max(0,ex.sets - 1)*ex.rest_s + 60,0) ?? 0)/60);
   const destination = day ? workoutLink + (workoutLink.includes("?") ? "&" : "?") + "day=" + selected : "/plan";
   return <div className="dashboard">
     <div className="day-title">
-      <h1>Today{typeof name === "string" && name && `, ${name.split(" ")[0]}`}</h1>
-      <time dateTime={today}>{new Date().toLocaleDateString(undefined,{month:"long",day:"numeric"})}</time>
+      <h1>{greeting}{typeof name === "string" && name.trim() && <>,<br/>{name.trim().split(/\s+/)[0]}.</>}</h1>
+      <div className="month-nav">
+        <time dateTime={date}>{new Date(date+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})}</time>
+        {day && <>
+          <button aria-label="Previous training day" disabled={!selected} onClick={()=>setPreview(selected-1)}>‹</button>
+          <button aria-label="Next training day" disabled={selected===6} onClick={()=>setPreview(selected+1)}>›</button>
+        </>}
+      </div>
     </div>
     {day && <nav aria-label="Preview your week" className="day-picker">
       {plan.data?.days.map(entry => {
@@ -41,6 +59,7 @@ export function HomePage() {
           logs.data?.some(row => row.plan_exercise_id === ex.id && row.date === iso && row.set_no === ex.sets));
         return <button key={entry.id} aria-pressed={selected === entry.weekday}
           aria-current={today === iso ? "date" : undefined} onClick={() => setPreview(entry.weekday)}>
+          {selected === entry.weekday && <motion.i className="day-highlight" layoutId="preview-day" transition={{type:"spring",stiffness:440,damping:36}}/>}
           <span>{["M","T","W","T","F","S","S"][entry.weekday]}</span>
           <b>{Number(iso.slice(-2))}</b>
           <span className="sr-only">
@@ -53,13 +72,19 @@ export function HomePage() {
     </nav>}
     {failed.length > 0 && <div role="alert" className="rounded-xl bg-coral p-3 md:col-span-2">Some details couldn’t load.
       <button className="p-3 font-bold underline" onClick={() => failed.forEach(q => void q.refetch())}>Retry</button></div>}
-    <section className="poster" data-rest={day?.kind === "rest"}>
+    <section {...swipe} data-finished={finished} className="poster"
+      onPointerMove={event => {
+        if (event.pointerType !== "mouse") return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--drift", ((event.clientX-rect.left)/rect.width-.5)*16+"px");
+      }}
+      onPointerLeave={event => event.currentTarget.style.removeProperty("--drift")} data-rest={day?.kind === "rest"}>
       <div className="poster-copy" key={date} aria-live="polite">
         <p className="eyebrow">{day && date !== today ? new Date(date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long"}) : "Today"} / {day?.kind === "rest" ? "Recovery" : "Training"}</p>
         <h2>{day ? DAY_TITLES[day.kind] ?? "Workout" : plan.isPending ? "Loading…" : "Weekly plan"}</h2>
-        {day && day.kind !== "rest" ? <p>{day.exercises.length} exercises · {sets} sets</p> : day && <p>Time to recharge.</p>}
+        {day && day.kind !== "rest" ? <p>{day.exercises.length} exercises · {sets} sets<br/>About {minutes} min</p> : day && <p>Time to recharge.</p>}
       </div>
-      <img key={day?.kind} className="iron" src={day?.kind === "rest" ? "/whistle.svg" : "/iron.svg"} alt=""/>
+      <SportArt key={date + art} className="iron" kind={art}/>
       <Link className="start-link" to={destination}>{!day || day.kind === "rest" ? "View weekly plan" :
         done === day.exercises.length ? "View completed workout" : started ? "Resume workout" : date === today ? "Start workout" : "View workout"}<span aria-hidden="true">↗</span></Link>
     </section>
@@ -71,7 +96,14 @@ export function HomePage() {
     </Card>
     <Card variant="sky" className="week-note">
       <div className="section-heading"><h2>This week</h2><Link to="/progress">Progress ↗</Link></div>
-      {progress.data && <p>{progress.data.weekly_days_trained} of {progress.data.weekly_days_planned} workouts · {progress.data.streak_days} day streak</p>}
+      {week && <>
+        <progress aria-label="Workouts this week" max={Math.max(1,week.weekly_days_planned)} value={week.weekly_days_trained}/>
+        <p><strong>{progress.data.weekly_days_trained}/{progress.data.weekly_days_planned}</strong> workouts <strong>{progress.data.streak_days}</strong> day streak</p>
+        <small>{!week.weekly_days_planned ? "Set up your week to get started." :
+          left <= 0 ? "Weekly goal reached. Enjoy your recovery." :
+          left === 1 ? "One more workout to reach your goal." :
+          week.weekly_days_trained ? left+" workouts left this week." : "Finish a session to start your week."}</small>
+      </>}
     </Card>
   </div>;
 }

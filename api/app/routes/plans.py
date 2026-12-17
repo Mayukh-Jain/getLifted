@@ -4,9 +4,13 @@ from datetime import date
 from typing import Annotated
 import uuid
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.services.reminders import Reminder, schedule
+from app.services.flex import flex, library, recommend, Preview
+from app.engine.flex import FlexRequest, Target
+from app.engine.plan import ExerciseRecord
 from app.auth import get_current_user_id
 from app.errors import ErrorResponse
 from app.repositories.workout import SqlAlchemyWorkoutRepository, WorkoutRepository
@@ -27,6 +31,7 @@ from app.services.workout_service import (
     log_workout_set,
     regenerate_current_plan,
     swap_plan_exercise,
+    undo_set,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["plans & workouts"])
@@ -165,3 +170,50 @@ def create_weight_entry(
 ) -> WeightEntryResponse:
     """Record or update a daily bodyweight entry."""
     return add_weight_entry(repo, user_id, payload)
+
+
+@router.delete("/workout-logs/{log_id}", status_code=204)
+def delete_workout_log(
+    log_id: uuid.UUID,
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    repo: Annotated[WorkoutRepository, Depends(get_workout_repo)],
+) -> Response:
+    """Undo one saved set."""
+    undo_set(repo, user_id, log_id)
+    return Response(status_code=204)
+
+
+@router.get("/exercises")
+def exercise_library(
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    repo: Annotated[WorkoutRepository, Depends(get_workout_repo)],
+) -> list[ExerciseRecord]:
+    return library(repo,user_id)
+
+
+@router.post("/plans/flex")
+def adjust_session(
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    repo: Annotated[WorkoutRepository, Depends(get_workout_repo)],
+    payload: FlexRequest,
+) -> Preview:
+    return flex(repo,user_id,payload)
+
+
+@router.get("/plan-exercises/{item_id}/target")
+def suggest_target(
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    repo: Annotated[WorkoutRepository, Depends(get_workout_repo)],
+    item_id: uuid.UUID, before: date, effort: str,
+) -> Target | None:
+    return recommend(repo,user_id,item_id,before,effort)
+
+
+@router.put("/reminder", status_code=204)
+def reminder(
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    session: Annotated[Session, Depends(get_db_session)],
+    payload: Reminder | None = None,
+) -> Response:
+    schedule(session,user_id,payload)
+    return Response(status_code=204)

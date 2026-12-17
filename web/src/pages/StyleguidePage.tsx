@@ -39,7 +39,7 @@ export function StyleguidePage() {
           Design System
         </span>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink">
-          Lifted UI Styleguide
+          getLifted UI Styleguide
         </h1>
         <p className="mt-2 text-sm font-semibold text-ink/80">
           Mobile-first tokens (8-pt spacing, 24 px cards, pill controls), high-contrast palette,

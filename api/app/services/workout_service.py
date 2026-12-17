@@ -72,6 +72,8 @@ def swap_plan_exercise(
             message="Plan exercise not found.",
         )
 
+    if any(row.plan_exercise_id == plan_exercise_id for row in repo.list_workout_logs(user_id)):
+        raise AppError(status_code=409, code="started", message="A logged exercise cannot be swapped.")
     catalog = repo.list_exercises()
     try:
         replacement = swap_exercise(current_item, profile_input, catalog)
@@ -102,6 +104,11 @@ def log_workout_set(
             message="Plan exercise not found.",
         )
     return repo.upsert_workout_log(user_id, payload)
+
+
+def undo_set(repo: WorkoutRepository, user_id: uuid.UUID, log_id: uuid.UUID) -> None:
+    if not repo.remove_set(user_id, log_id):
+        raise AppError(status_code=404, code="set_not_found", message="Set not found.")
 
 
 def list_workout_logs(

@@ -2,6 +2,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { RecommendedMealSlotResponse } from "../api/client";
 import { Button, Card } from "../ui";
 
+import { SportArt } from "./SportArt";
+import { useAuth } from "../lib/authContext";
+import { useState } from "react";
+
 export interface MealCardProps {
   meal: RecommendedMealSlotResponse;
   eaten: boolean;
@@ -26,8 +30,26 @@ export function MealCard({
   onToggleLog,
   onSwap,
 }: MealCardProps) {
+  const {user} = useAuth();
+  const storageKey = `lifted.favourites.${user?.id}.${meal.slot}`;
+  const [saved,setSaved] = useState<string[]>(() => {
+    try {
+      const list:unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
+      return Array.isArray(list) ? list.filter((value): value is string => typeof value === "string") : [];
+    } catch { return []; }
+  });
+  const favorite = saved.includes(meal.meal_name);
   return (
     <Card variant={eaten ? "lime" : "white"} className="p-4">
+      <div className="dish-header">
+        <SportArt kind="meal"/>
+        <button type="button" aria-pressed={favorite} aria-label={favorite ? "Remove favourite" : "Save favourite on this device"}
+          onClick={() => {
+            const next = favorite ? saved.filter(value => value !== meal.meal_name) : [...saved,meal.meal_name];
+            setSaved(next);
+            localStorage.setItem(storageKey, JSON.stringify(next));
+          }}><span aria-hidden="true">{favorite ? "♥" : "♡"}</span></button>
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={`${meal.slot}:${meal.meal_name}`}

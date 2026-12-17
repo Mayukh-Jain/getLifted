@@ -63,7 +63,13 @@ function isErrorEnvelope(value: unknown): value is ErrorResponse {
   );
 }
 
+export type Exercise = components["schemas"]["ExerciseRecord"];
+export type Adjustment = components["schemas"]["FlexRequest"];
 export interface LiftedApiClient {
+  reminder: (payload:components["schemas"]["Reminder"]|null)=>Promise<void>;
+  exercises: () => Promise<Exercise[]>;
+  flex: (payload: Adjustment) => Promise<components["schemas"]["Preview"]>;
+  suggest: (id:string,date:string,effort:string)=>Promise<components["schemas"]["Target"] | null>;
   health: () => Promise<HealthResponse>;
   getProfile: () => Promise<ProfileBundleResponse>;
   createProfile: (body: ProfileCreateRequest) => Promise<ProfileBundleResponse>;
@@ -72,6 +78,7 @@ export interface LiftedApiClient {
   getCurrentPlan: () => Promise<PlanResponse>;
   regeneratePlan: () => Promise<PlanResponse>;
   swapExercise: (planExerciseId: string) => Promise<PlanExerciseResponse>;
+  undoSet: (id: string) => Promise<void>;
   logWorkout: (body: WorkoutLogCreateRequest) => Promise<WorkoutLogResponse>;
   listWorkoutLogs: (dateFrom?: string, dateTo?: string) => Promise<WorkoutLogResponse[]>;
   getProgress: () => Promise<ProgressResponse>;
@@ -130,6 +137,10 @@ export function createApiClient(
   }
 
   return {
+    reminder: body=>request("/api/v1/reminder",{method:"PUT",body:JSON.stringify(body)}),
+    exercises: () => request("/api/v1/exercises"),
+    flex: body => request("/api/v1/plans/flex",{method:"POST",body:JSON.stringify(body)}),
+    suggest: (id,date,effort) => request("/api/v1/plan-exercises/"+encodeURIComponent(id)+"/target?"+new URLSearchParams({before:date,effort})),
     health: () => request<HealthResponse>("/health"),
     getProfile: () => request<ProfileBundleResponse>("/api/v1/profile"),
     createProfile: (body) =>
@@ -152,6 +163,7 @@ export function createApiClient(
       request<PlanExerciseResponse>(`/api/v1/plan-exercises/${planExerciseId}/swap`, {
         method: "POST",
       }),
+    undoSet: id => request<void>(`/api/v1/workout-logs/${encodeURIComponent(id)}`, {method:"DELETE"}),
     logWorkout: (body) =>
       request<WorkoutLogResponse>("/api/v1/workout-logs", {
         method: "POST",

@@ -1,1 +1,1 @@
-"""Lifted API package."""
+"""getLifted API package."""

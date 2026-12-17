@@ -1,4 +1,4 @@
-"""Database models and declarative metadata for Lifted."""
+"""Database models and declarative metadata for getLifted."""
 
 from app.db.base import Base
 from app.db.models import (

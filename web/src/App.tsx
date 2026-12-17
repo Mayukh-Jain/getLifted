@@ -1,3 +1,4 @@
+import { LibraryPage } from "./pages/LibraryPage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SetupPage } from "./pages/SetupPage";
@@ -27,6 +28,7 @@ export function App() {
           </Route>
           <Route element={<RequireProfileRoute />}>
             <Route path="/" element={<HomePage />} />
+            <Route path="/exercises" element={<LibraryPage />} />
             <Route path="/plan" element={<PlanPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/eat" element={<EatPage />} />

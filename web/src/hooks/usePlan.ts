@@ -1,3 +1,4 @@
+import {enqueue,discard} from "./useOutbox";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ApiError,
@@ -85,7 +86,15 @@ export function useLogWorkout() {
   const { api, user } = useAuth();
   const queryClient = useQueryClient();
   return useMutation<WorkoutLogResponse, ApiError, WorkoutLogCreateRequest>({
-    mutationFn: payload => api.logWorkout(payload),
+    networkMode:"always",
+    mutationFn: async payload => {
+      if(!navigator.onLine && user)return enqueue(user.id,payload);
+      try{return await api.logWorkout(payload);}
+      catch(error){
+        if(error instanceof TypeError && user)return enqueue(user.id,payload);
+        throw error;
+      }
+    },
     onSuccess: async saved => {
       const queryKey = ["workout-logs", user?.id];
       await queryClient.cancelQueries({queryKey});
@@ -122,6 +131,24 @@ export function useAddWeight() {
     mutationFn: (payload) => api.addWeight(payload),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["progress", user?.id] });
+    },
+  });
+}
+
+export function useUndoSet() {
+  const {api,user} = useAuth();
+  const cache = useQueryClient();
+  return useMutation({
+    networkMode:"always",
+    mutationFn: async (id:string) => {
+      if(id.startsWith("pending-") && user)return discard(user.id,id);
+      return api.undoSet(id);
+    },
+    onSuccess: async (_,id) => {
+      const queryKey = ["workout-logs", user?.id];
+      await cache.cancelQueries({queryKey});
+      cache.setQueriesData<WorkoutLogResponse[]>({queryKey}, rows => rows?.filter(row => row.id !== id));
+      void cache.invalidateQueries({queryKey:["progress",user?.id]});
     },
   });
 }

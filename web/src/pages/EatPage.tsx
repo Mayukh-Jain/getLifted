@@ -1,3 +1,6 @@
+import {Fuel} from "../components/Fuel";
+import {useDevice} from "../hooks/useDevice";
+import { Nutrition } from "../components/Nutrition";
 import { MealHistory } from "../components/MealHistory";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -18,7 +21,7 @@ import {
   useTargets,
 } from "../hooks";
 import { useAuth } from "../lib/authContext";
-import { Button, Card, Chip, ProgressRing, Toast, triggerConfetti } from "../ui";
+import { Button, Card, Chip, Toast, triggerConfetti } from "../ui";
 
 const DIET_CHIPS: ReadonlyArray<{ value: DietType; label: string }> = [
   { value: "veg", label: "Veg" },
@@ -37,6 +40,7 @@ export function EatPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const today = todayIso();
+  const [filters,update]=useDevice("fuel",{pantry:"",exclude:"",budget:false});
 
   const profileQuery = useProfile();
   const targetsQuery = useTargets();
@@ -68,10 +72,10 @@ export function EatPage() {
   const loggedMealsBySlot = useMemo(() => {
     const map = new Map<MealSlot, MealLogResponse>();
     for (const meal of mealsQuery.data ?? []) {
-      map.set(meal.slot, meal);
+      if(recsQuery.data?.some(r=>r.slot===meal.slot && r.meal_name===meal.description))map.set(meal.slot, meal);
     }
     return map;
-  }, [mealsQuery.data]);
+  }, [mealsQuery.data,recsQuery.data]);
 
   const eatenKcal = useMemo(
     () => (mealsQuery.data ?? []).reduce((sum, m) => sum + m.kcal, 0),
@@ -152,7 +156,7 @@ export function EatPage() {
     );
   }
 
-  const kcalLeft = Math.max(0, targets.kcal - eatenKcal);
+  const kcalLeft = Math.round(targets.kcal) - Math.round(eatenKcal);
   const proteinLeft = Math.max(
     0,
     Math.round((targets.protein_g - eatenProtein) * 10) / 10
@@ -287,33 +291,18 @@ export function EatPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card variant="white" className="p-5 scoreboard meal-board">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <span className="inline-flex rounded-full bg-coral px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
-              Eat for your goal
-            </span>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink">
-              {kcalLeft} kcal left
-            </h1>
-            <p className="mt-1 text-sm font-bold text-ink/85">
-              {proteinLeft} g protein left today
-            </p>
-          </div>
-
-          <ProgressRing
-            value={eatenKcal}
-            max={Math.max(targets.kcal, 1)}
-            label="Eaten"
-            sublabel={`${eatenKcal}/${targets.kcal}`}
-            tone="violet"
-            size={96}
-            strokeWidth={9}
-          />
-        </div>
+      <Card variant="white" className="p-5 daily-fuel">
+        {mealsQuery.isPending ? <p role="status">Loading daily nutrition…</p> :
+          mealsQuery.isError ? <p role="alert">Today’s totals are unavailable. <button className="min-h-11 underline" onClick={()=>void mealsQuery.refetch()}>Retry</button></p> : <>
+        <h1 className="sr-only">{Math.abs(kcalLeft)} kcal {kcalLeft < 0 ? "over" : "left"}</h1>
+        <h2>Daily nutrition</h2>
+        <Nutrition expanded meals={mealsQuery.data ?? []} targets={targets}/>
+        <p className="text-sm font-bold">{proteinLeft} g protein left today</p>
+        </>}
       </Card>
 
-      <MealHistory targets={targets}/>
+      {mealsQuery.data && <Fuel diet={activeDiet} meals={mealsQuery.data} targets={targets} filters={filters} update={update}/>}
+      <MealHistory targets={targets} todayShown/>
       <div role="group" aria-label="Diet filter" className="flex flex-wrap gap-2">
         {DIET_CHIPS.map((chip) => (
           <Chip
@@ -337,7 +326,7 @@ export function EatPage() {
       ) : null}
 
       <div className="flex flex-col gap-3">
-        {recommendations.map((meal) => (
+        {!filters.exclude.trim() && recommendations.map((meal) => (
           <MealCard
             key={meal.slot}
             meal={meal}

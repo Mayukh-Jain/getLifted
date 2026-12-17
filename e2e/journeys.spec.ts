@@ -187,6 +187,11 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await page.getByRole("link", {name: "Home"}).click();
     await expect(page.getByRole("heading", {name: "Daily nutrition"})).toBeVisible();
     await expectNoAxeViolations(page, "Home");
+    await page.locator(".calorie-switch").click();
+    await expect(page.locator(".calorie-switch")).toContainText("kcal eaten");
+    await page.getByRole("button",{name:/Protein/}).click();
+    await expect(page.getByRole("region",{name:"Protein by meal"})).toBeVisible();
+    await page.getByRole("button",{name:/Protein/}).click();
     const preview = page.getByRole("navigation", { name: "Preview your week" });
     await preview.getByRole("button").nth(1).click();
     await expect(preview.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
@@ -221,6 +226,22 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
 
     await completeOnboarding(page, { email, daysPerWeek: 4, diet: "Any" });
     await expectNoAxeViolations(page, "Plan screen before ticks");
+    await page.getByRole("button",{name:"Start session"}).click();
+    await expect(page.getByRole("navigation",{name:"Primary navigation"})).toHaveCount(0);
+    await page.getByRole("button",{name:"Replay",exact:false}).click();
+    await page.getByRole("button",{name:/Instructions/}).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button",{name:"Close"}).click();
+    await page.getByRole("button",{name:"+2.5 kg"}).click();
+    await page.getByRole("button",{name:/Save set 1 of/}).click();
+    await expect(page.locator('[data-set="2"] input[name="kg"]')).toBeFocused();
+    await page.getByRole("button",{name:"Pause"}).click();
+    await page.getByRole("button",{name:"Minimize timer"}).click();
+    await page.getByRole("button",{name:"Expand timer"}).click();
+    await page.getByRole("button",{name:"Resume",exact:true}).click();
+    await page.getByRole("button",{name:"Undo set 1"}).click();
+    await expect(page.getByRole("button",{name:/Save set 1 of/})).toBeVisible();
+    await page.getByRole("button",{name:"Exit focus"}).click();
 
     await page.getByText(/Track individual sets/).first().click();
     await page.getByRole("button", {name: /Save set 1 of/}).first().click();
@@ -294,6 +315,8 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await expect(kcalHeading).toContainText(/kcal left/i);
     await expectNoAxeViolations(page, "Eat screen before meal");
 
+    await page.locator(".daily-fuel").getByRole("button",{name:/Protein/}).click();
+    await expect(page.getByRole("region",{name:"Protein by meal"})).toBeVisible();
     const beforeText = (await kcalHeading.textContent()) ?? "";
     const beforeKcal = Number(beforeText.match(/(\d+)/)?.[1] ?? "0");
     expect(beforeKcal).toBeGreaterThan(500);
@@ -303,6 +326,24 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await page.getByRole("link", { name: "Scan a meal" }).click();
     await expect(page).toHaveURL(/\/log$/);
     await expectNoAxeViolations(page, "Log screen");
+
+    // Exercise the shutter and retake flow without requesting camera access.
+    await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d")!;
+      navigator.mediaDevices.getUserMedia = async () => {
+        const stream = canvas.captureStream(10);
+        const interval = window.setInterval(() => {
+          if (!stream.active) window.clearInterval(interval);
+          else context.fillRect(0, 0, canvas.width, canvas.height);
+        }, 100);
+        return stream;
+      };
+    });
+    await page.getByRole("button", { name: "Open camera" }).click();
+    await page.getByRole("button", { name: "Take photo" }).click();
+    await expect(page.getByAltText("Selected meal preview")).toBeVisible();
+    await page.getByRole("button", { name: "Remove photo or retake" }).click();
 
     await page.getByLabel("Meal photo").setInputFiles({
       name: "lunch.png",
@@ -350,4 +391,56 @@ test.describe("Critical Mobile Journeys (390x844)", () => {
     await expect(page.getByText("Updated lunch")).toBeVisible();
     await expect(page.getByRole("link",{name:"Repeat today"})).toHaveCount(1);
   });
+});
+
+test("Flex preview, workout history, Fuel and Weekly",async({page})=>{
+  await installDeterministicEnv(page);
+  await completeOnboarding(page,{email:`flex-${Date.now()}@lifted.app`,daysPerWeek:4,diet:"Any"});
+  await page.getByText("Lifted Flex · Adjust workout").click();
+  await page.getByRole("button",{name:"Preview adjustment"}).click();
+  await page.getByRole("button",{name:"Apply changes"}).click();
+  await expect(page.getByText("Workout updated.")).toBeVisible();
+  await page.getByRole("link",{name:/Browse exercise library/}).click();
+  await page.getByLabel("Search exercises").fill("Bench Press");
+  await expect(page.getByRole("heading",{name:/Bench Press/})).toBeVisible();
+  await page.getByRole("button",{name:/Add to template/}).click();
+  await page.getByLabel("Template name").fill("Upper");
+  await page.getByRole("button",{name:/Save template/}).click();
+  await page.getByRole("link",{name:"Workout",exact:true}).click();
+  await page.getByRole("button",{name:"Start session"}).click();
+  await page.getByText(/Tools ·/).click();
+  await page.getByRole("button",{name:"Use lb for sets"}).click();
+  await page.locator('[data-set="1"] input[name="kg"]').fill("110.23");
+  await page.context().setOffline(true);
+  await page.getByRole("button",{name:/Save set 1 of/}).click();
+  await expect(page.getByText(/sets queued for sync/)).toBeVisible();
+  await page.context().setOffline(false);
+  await expect(page.getByText(/sets queued for sync/)).toHaveCount(0);
+  await page.getByRole("button",{name:"Exit focus"}).click();
+  await page.getByRole("link",{name:"Meals",exact:true}).click();
+  await page.getByText(/Lifted Fuel · Plan/).click();
+  await page.getByRole("button",{name:"View meal",exact:true}).click();
+  await page.getByRole("button",{name:"Confirm and log"}).click();
+  await expect(page.getByText("Meal saved.",{exact:true})).toBeVisible();
+  await page.getByRole("link",{name:"Progress",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Lifted Weekly"})).toBeVisible();
+  await page.getByText("Personal records & strength").click();
+  await expect(page.getByText(/Heaviest · 50 kg/)).toBeVisible();
+  await page.getByText("Measurements & private photos").click();
+  await page.getByLabel("Passphrase").fill("browser test vault");
+  await page.getByLabel("Private progress photo").setInputFiles({
+    name:"progress.png",mimeType:"image/png",buffer:makeValidTestPngBuffer(),
+  });
+  await expect(page.getByText("Photo saved.")).toBeVisible();
+  await page.getByRole("button",{name:/View 20/}).click();
+  await expect(page.getByAltText("Before",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Lock photos"}).click();
+  await page.getByRole("link",{name:/Settings/}).click();
+  await page.getByText("Import account records").click();
+  await page.getByLabel("Account export").setInputFiles({
+    name:"backup.json",mimeType:"application/json",
+    buffer:Buffer.from(JSON.stringify({workout_logs:[],meal_logs:[],weights:[{date:"2026-09-01",weight_kg:71}]})),
+  });
+  await page.getByRole("button",{name:"Confirm import"}).click();
+  await expect(page.getByText("Imported 1 records.")).toBeVisible();
 });

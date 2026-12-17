@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title=active_settings.app_name,
         version="0.1.0",
-        description="Lifted API for personalized workout plans, nutrition targets, and meal logging.",
+        description="getLifted API for personalized workout plans, nutrition targets, and meal logging.",
     )
     application.add_middleware(
         RequestSizeLimitMiddleware,

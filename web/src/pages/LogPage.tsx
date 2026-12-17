@@ -1,3 +1,4 @@
+import { LiveCamera } from "../components/LiveCamera";
 import { ErasePhoto } from "../components/ErasePhoto";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import type { MealLogResponse } from "../api/client";
@@ -98,6 +99,11 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
+    event.target.value = "";
+    selectPhoto(file);
+  };
+
+  const selectPhoto = (file: File | null) => {
     setErrorToast(null);
     setPhotoPath(null);
     setSelectedFile(file);
@@ -279,11 +285,12 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           {editing ? `Edit meal · ${today}` : "Log a meal"}
         </h1>
         <p className="mt-1 text-sm font-semibold text-ink/80">
-          Analysis sends your photo to Gemini to estimate portions. Lifted does not keep the image by default. Review foods before saving.
+          Analysis sends your photo to Gemini to estimate portions. getLifted does not keep the image by default. Review foods before saving.
         </p>
 
         <div className="mt-4 flex flex-col gap-3">
-          <div className="camera-controls">
+          {!previewUrl && !photoPath && <LiveCamera onPhoto={selectPhoto} disabled={isAnalyzing}/>}
+          <div className="camera-controls" hidden={!!previewUrl || !!photoPath}>
             <label className="camera-target">
               <svg width="84" height="66" viewBox="0 0 100 80" aria-hidden="true" fill="none" stroke="#1b1433" strokeWidth="3" strokeLinejoin="round">
                 <g transform="rotate(-9 50 40)">
@@ -308,13 +315,13 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
             <input type="checkbox" checked={storePhoto} disabled={isAnalyzing} onChange={e => setStorePhoto(e.target.checked)}/>
             Store photo privately during analysis, even if I leave without saving.
           </label>}
-          {previewUrl && !photoPath && <button type="button" className="min-h-11 font-bold" onClick={() => {setSelectedFile(null); setPhotoPath(null);}} disabled={analyzeMeal.isPending || compressing}>Remove from draft</button>}
+          {previewUrl && !photoPath && <button type="button" className="min-h-11 font-bold" onClick={() => {setSelectedFile(null); setPhotoPath(null);}} disabled={analyzeMeal.isPending || compressing}>Remove photo or retake</button>}
           {previewUrl ? (
-            <img
+            <div className="scan-frame"><img
               src={previewUrl}
               alt="Selected meal preview"
-              className="h-44 w-full rounded-2xl object-cover"
-            />
+              className="scan-preview h-60 w-full rounded-2xl object-contain" data-scanning={isAnalyzing}
+            /></div>
           ) : null}
 
           <div>
@@ -347,7 +354,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
       {isAnalyzing ? (
         <Card variant="sky" className="p-4">
           <p className="text-sm font-extrabold text-ink" role="status">
-            Looking at your meal…
+            {compressing ? "Preparing your photo…" : "Matching foods and portions…"}
           </p>
         </Card>
       ) : null}
@@ -363,7 +370,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
       ) : null}
 
       {items.length > 0 ? (
-        <Card variant="white" className="p-5">
+        <Card variant="white" className="p-5 results-sheet">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-xl font-extrabold text-ink">Meal items</h2>
             <span className="rounded-full bg-lime px-2.5 py-0.5 text-xs font-extrabold text-ink">
@@ -374,7 +381,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           <div className="mt-3 flex flex-col gap-3">
             {items.map((item) => (
               <div
-                key={item.localId}
+                data-food="" key={item.localId}
                 className="flex flex-col gap-2 rounded-2xl border-2 border-ink/10 bg-canvas p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -545,12 +552,13 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           </div>
         </div>
 
-        <div className="mt-4">
+        {matchedItems.length !== items.length && <p role="status">Match or remove the unknown foods before saving.</p>}
+        <div className="mt-4 confirm-meal">
           <Button
             variant="accent"
             size="lg"
             fullWidth
-            disabled={matchedItems.length === 0 || createMeal.isPending || isAnalyzing}
+            disabled={matchedItems.length === 0 || items.length !== matchedItems.length || createMeal.isPending || isAnalyzing}
             loading={createMeal.isPending}
             onClick={() => void handleSaveMeal()}
           >

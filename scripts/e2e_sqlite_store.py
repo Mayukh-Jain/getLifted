@@ -534,6 +534,29 @@ class SqliteWorkoutRepository:
             ).fetchone()
             return _load_plan(conn, row["id"]) if row is not None else None
 
+    def apply_flex(self, user_id: uuid.UUID, day_id: uuid.UUID, other_id: uuid.UUID | None,
+                   moves: list[EnginePlanExercise]) -> None:
+        with self._db.connect() as conn:
+            ids = (str(day_id),str(other_id or day_id))
+            rows = conn.execute("""SELECT d.* FROM plan_days d JOIN plans p ON p.id=d.plan_id
+                WHERE p.user_id=? AND p.status='active' AND d.id IN (?,?)""",(str(user_id),*ids)).fetchall()
+            if len(rows)!=len(set(ids)) or conn.execute("""SELECT 1 FROM workout_logs w JOIN
+                plan_exercises e ON e.id=w.plan_exercise_id WHERE e.plan_day_id IN (?,?)""",ids).fetchone():
+                raise ValueError("Started sessions cannot be replaced.")
+            if other_id:
+                conn.execute("""UPDATE plan_exercises SET plan_day_id=CASE WHEN plan_day_id=? THEN ?
+                    ELSE ? END WHERE plan_day_id IN (?,?)""",(*ids,ids[0],*ids))
+                for a,b in [(0,1),(1,0)]:
+                    conn.execute("UPDATE plan_days SET kind=? WHERE id=?",(rows[a]["kind"],rows[b]["id"]))
+            else:
+                conn.execute("DELETE FROM plan_exercises WHERE plan_day_id=?",(ids[0],))
+                if not moves:
+                    conn.execute("UPDATE plan_days SET kind='rest' WHERE id=?",(ids[0],))
+                for i,x in enumerate(moves):
+                    conn.execute("""INSERT INTO plan_exercises
+                        (id,plan_day_id,exercise_id,sets,rep_min,rep_max,rest_s,position) VALUES (?,?,?,?,?,?,?,?)""",
+                        (str(uuid.uuid4()),ids[0],x.exercise.id,x.sets,x.rep_min,x.rep_max,x.rest_s,i))
+
     def replace_current_plan(
         self,
         user_id: uuid.UUID,
@@ -687,6 +710,14 @@ class SqliteWorkoutRepository:
             weight_kg=float(payload.weight_kg),
             created_at=created_at,
         )
+
+    def remove_set(self, user_id: uuid.UUID, log_id: uuid.UUID) -> bool:
+        with self._db.connect() as conn:
+            result = conn.execute(
+                "DELETE FROM workout_logs WHERE id=? AND user_id=?", (str(log_id), str(user_id))
+            )
+            conn.commit()
+            return result.rowcount == 1
 
     def list_workout_logs(
         self,

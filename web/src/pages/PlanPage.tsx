@@ -1,14 +1,21 @@
+import { Flex } from "../components/Flex";
+import {useDevice} from "../hooks/useDevice";
+import { useSwipe } from "../hooks/useSwipe";
+import { SessionClock, SessionMove } from "../components/Session";
+import { SportArt } from "../components/SportArt";
 import { DAY_TITLES, todayWeekdayIndex, addDaysIso, todayIso } from "../lib/calendar";
 import { SetLog } from "../components/SetLog";
 import { useRestClock } from "../hooks/useRestClock";
 import { useAuth } from "../lib/authContext";
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useProfile } from "../hooks/useProfile";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ExerciseCard } from "../components/ExerciseCard";
 import { FlameIcon } from "../components/FlameIcon";
 import { RestTimerBar } from "../components/RestTimerBar";
 import {
   useLogWorkout,
+  useUndoSet,
   usePlan,
   useProgress,
   useRegeneratePlan,
@@ -47,15 +54,19 @@ function markCelebratedDay(dayKey: string): void {
 export function PlanPage() {
   const [params, setParams] = useSearchParams();
   const [focusId, setFocusId] = useState<string>();
+  const welcome = (useLocation().state as {welcome?: string} | null)?.welcome;
+  const bundle = useProfile().data;
+  const [dismissed,setDismissed] = useState(false);
   const planQuery = usePlan();
   const plan = planQuery.data ?? null;
 
   const weekStart = plan?.week_start;
   const weekEnd = weekStart ? addDaysIso(weekStart, 6) : undefined;
 
-  const logsQuery = useWorkoutLogs(weekStart, weekEnd);
+  const logsQuery = useWorkoutLogs(weekStart && addDaysIso(weekStart,-90), weekEnd);
   const progressQuery = useProgress();
   const logWorkout = useLogWorkout();
+  const undoSet = useUndoSet();
   const swapExercise = useSwapExercise();
   const regeneratePlan = useRegeneratePlan();
 
@@ -63,6 +74,12 @@ export function PlanPage() {
     const requested = params.get("day");
     return requested && /^[0-6]$/.test(requested) ? Number(requested) : todayWeekdayIndex();
   });
+  const [mode]=useDevice("mode:"+plan?.days.find(d=>d.weekday===selectedWeekday)?.id,"Straight sets");
+  const changeDay = (weekday:number) => {
+    setSelectedWeekday(weekday);
+    setParams({day:String(weekday)}, {replace:true});
+  };
+  const swipe = useSwipe(delta => changeDay((selectedWeekday+delta+7)%7));
   const {user} = useAuth();
   const clock = useRestClock("lifted.rest." + user?.id);
   const [swappingId, setSwappingId] = useState<string | null>(null);
@@ -193,8 +210,14 @@ export function PlanPage() {
         reps,
         weight_kg: weightKg,
       });
-      if (sets === exercise.sets && focused) {
-        setFocusId(dayExercises.find(ex => ex.id !== exercise.id && !completedIds.has(ex.id))?.id);
+      if (focused && mode!=="Straight sets" && !wasAlreadyDone) {
+        const i=dayExercises.indexOf(exercise);
+        const group=mode==="Superset"?dayExercises.slice(i-i%2,i-i%2+2):dayExercises;
+        const j=group.indexOf(exercise);
+        const next=[...group.slice(j+1),...group.slice(0,j)].find(x=>!completedIds.has(x.id));
+        setFocusId(next?.id ?? exercise.id);
+      } else if (sets === exercise.sets && focused) {
+        setFocusId(exercise.id);
       }
       if (willCompleteDay && !hasCelebratedDay(celebrationKey)) {
         markCelebratedDay(celebrationKey);
@@ -229,9 +252,20 @@ export function PlanPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card variant="white" className="p-5 scoreboard workout-board">
-        <div className="flex items-center justify-between gap-4" key={activeDay.id}>
+    <div className={`flex flex-col gap-4 ${focused ? "in-session" : "week-view"}`}>
+      {welcome === plan.id && bundle && !dismissed && !focused && <aside className="welcome-plan">
+        <h2>Your week is ready</h2>
+        <p>{plan.days.filter(day => day.kind !== "rest").length} training days · {bundle.profile.equipment.join(", ")}</p>
+        <p>Daily targets · {bundle.targets.kcal} kcal · {bundle.targets.protein_g} g protein</p>
+        <button onClick={() => setDismissed(true)}>Got it</button>
+      </aside>}
+      {focused && focus ? <div className="session-heading">
+        <div><h1>{workoutTitle}</h1><SessionClock key={activeDay.id} sessionId={activeDay.id} complete={doneCount === totalCount}/></div>
+        <progress aria-label="Session progress" max={totalCount} value={doneCount}/>
+        <div><span>Exercise {dayExercises.indexOf(focus)+1} of {totalCount}</span>
+          <button onClick={() => setParams({day:String(selectedWeekday)})}>Exit focus</button></div>
+      </div> : <Card variant="white" className="p-5 scoreboard workout-board">
+        <div {...swipe} className="flex items-center justify-between gap-4" key={activeDay.id}>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <span className="inline-flex rounded-full bg-lime px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-ink">
@@ -288,7 +322,7 @@ export function PlanPage() {
             </span>
           </Link>
         </div>
-      </Card>
+      </Card>}
 
       {weekEnd && weekEnd < todayIso() && <Card variant="sky">
         <h2 className="text-xl font-bold">This plan is from a previous week</h2>
@@ -310,7 +344,7 @@ export function PlanPage() {
               key={day.id}
               type="button"
               aria-pressed={isSelected}
-              onClick={() => { setSelectedWeekday(day.weekday); setParams({day:String(day.weekday)}, {replace:true}); }}
+              onClick={() => changeDay(day.weekday)}
               className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 px-1 py-1.5 text-xs font-extrabold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-violet ${
                 isSelected
                   ? "border-violet bg-violet text-white"
@@ -333,19 +367,20 @@ export function PlanPage() {
           );
         })}
       </nav>}
-      {focused && focus ? <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="flex-1 font-bold">Exercise
-          <select className="field" value={focus.id} onChange={event => setFocusId(event.target.value)}>
-            {dayExercises.map((ex,i) => <option key={ex.id} value={ex.id}>{i+1}. {ex.name} {completedIds.has(ex.id) ? "✓" : ""}</option>)}
-          </select>
-        </label>
-        <Button variant="ghost" onClick={() => setParams({day:String(selectedWeekday)})}>Exit focus</Button>
-      </div> : totalCount > 0 && doneCount < totalCount &&
-        <Button onClick={() => {setFocusId(undefined);setParams({active:"1",day:String(selectedWeekday)});}}>Focus on one exercise</Button>}
+      {focused && focus ? <nav className="move-picker" aria-label="Exercises">
+        {dayExercises.map((ex,i) => <button key={ex.id} aria-pressed={focus.id===ex.id}
+          onClick={() => setFocusId(ex.id)} aria-label={`Exercise ${i+1}, ${ex.name}${completedIds.has(ex.id) ? ", complete" : ""}`}>
+          {i+1}{completedIds.has(ex.id) ? " ✓" : ""}
+        </button>)}
+      </nav> : totalCount > 0 && doneCount < totalCount &&
+        <Button onClick={() => {setFocusId(undefined);setParams({active:"1",day:String(selectedWeekday)});}}>Start session</Button>}
 
 
+      {!focused && <Flex key={activeDay.id} day={activeDay}/>}
+      {focused && mode!=="Straight sets" && <p>{mode} · Rotate after each working set.</p>}
       {logsQuery.isError && <p role="alert">Couldn’t load saved sets. <button className="min-h-11 underline" onClick={() => void logsQuery.refetch()}>Retry</button></p>}
       {doneCount === totalCount && totalCount > 0 && <Card variant="lime" className="p-4">
+        <SportArt className="trophy" kind="won"/>
         <h2 className="text-xl font-bold">Workout summary</h2>
         <p>{doneCount} exercises completed · {logsQuery.data?.filter(row => row.date === selectedDate && completedIds.has(row.plan_exercise_id)).length} logged entries</p>
       </Card>}
@@ -355,6 +390,7 @@ export function PlanPage() {
         onSkip={() => clock.start(null)}
       />
 
+      {undoSet.isError && <p role="alert">Couldn’t undo this set. Please retry.</p>}
       {feedback ? (
         <Toast
           open
@@ -384,8 +420,11 @@ export function PlanPage() {
             const initWeight = existingLog?.weight_kg ?? prevWeight?.weight_kg ?? 0;
 
             return (
-              <fieldset className="min-w-0" key={ex.id} disabled={logWorkout.isPending || swapExercise.isPending || logsQuery.isPending || logsQuery.isError}>
-              <ExerciseCard
+              <fieldset className="min-w-0" key={ex.id} disabled={undoSet.isPending || logWorkout.isPending || swapExercise.isPending || logsQuery.isPending || logsQuery.isError}>
+              {focused ? <SessionMove exercise={ex} kind={activeDay.kind}
+                move={delta => setFocusId(dayExercises[(dayExercises.indexOf(ex)+delta+totalCount)%totalCount]?.id)}
+                locked={!!logsQuery.data?.some(row => row.plan_exercise_id === ex.id)}
+                swap={() => void handleSwap(ex.id)}/> : <ExerciseCard
                 exercise={ex}
                 completed={completedIds.has(ex.id)}
                 initialReps={initReps}
@@ -395,10 +434,19 @@ export function PlanPage() {
                 onSaveDetails={(r, w) => void handleCompleteExercise(ex.id, ex.sets, r, w, false)}
                 onSwap={() => void handleSwap(ex.id)}
                 locked={logsQuery.data?.some(row => row.plan_exercise_id === ex.id)}
-              />
-              <SetLog key={String(focused)} open={focused} exercise={ex} previous={prevWeight}
+              />}
+              <SetLog key={ex.exercise_id + String(focused)} date={selectedDate} open={focused} exercise={ex} previous={prevWeight}
+                busy={logWorkout.isPending}
+                history={(logsQuery.data ?? []).filter(row => row.exercise_id === ex.exercise_id && row.date < selectedDate && row.date >= addDaysIso(selectedDate,-90))}
                 rows={(logsQuery.data ?? []).filter(row => row.plan_exercise_id === ex.id && row.date === selectedDate)}
+                undo={id => undoSet.mutate(id,{onSuccess: () => {clock.start(null); setFeedback(null);}})}
                 save={(n,r,w) => void handleCompleteExercise(ex.id,n,r,w,true)}/>
+              {focused && existingLog && <button className="next-move" onClick={() => {
+                const next = dayExercises.find(item => !completedIds.has(item.id));
+                if (next) setFocusId(next.id);
+                else setParams({day:String(selectedWeekday)});
+                window.scrollTo(0,0);
+              }}>{doneCount === totalCount ? "View workout summary" : "Next exercise"} →</button>}
               </fieldset>
             );
           })}

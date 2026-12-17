@@ -1,0 +1,3256 @@
+{
+ "3/4 Sit-Up": [],
+ "90/90 Hamstring": [
+  "calves"
+ ],
+ "Ab Crunch Machine": [],
+ "Ab Roller": [
+  "shoulders"
+ ],
+ "Adductor": [],
+ "Adductor/Groin": [],
+ "Advanced Kettlebell Windmill": [
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Air Bike": [],
+ "All Fours Quad Stretch": [
+  "quadriceps"
+ ],
+ "Alternate Hammer Curl": [
+  "forearms"
+ ],
+ "Alternate Heel Touchers": [],
+ "Alternate Incline Dumbbell Curl": [
+  "forearms"
+ ],
+ "Alternate Leg Diagonal Bound": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Alternating Cable Shoulder Press": [
+  "triceps"
+ ],
+ "Alternating Deltoid Raise": [],
+ "Alternating Floor Press": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Alternating Hang Clean": [
+  "biceps",
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "traps"
+ ],
+ "Alternating Kettlebell Press": [
+  "triceps"
+ ],
+ "Alternating Kettlebell Row": [
+  "biceps",
+  "lats"
+ ],
+ "Alternating Renegade Row": [
+  "abdominals",
+  "biceps",
+  "chest",
+  "lats",
+  "triceps"
+ ],
+ "Ankle Circles": [],
+ "Ankle On The Knee": [],
+ "Anterior Tibialis-SMR": [],
+ "Anti-Gravity Press": [
+  "middle back",
+  "traps",
+  "triceps"
+ ],
+ "Aqua Jogging": [
+  "hamstrings",
+  "calves"
+ ],
+ "Arm Circles": [
+  "traps"
+ ],
+ "Arnold Dumbbell Press": [
+  "triceps"
+ ],
+ "Around The Worlds": [
+  "shoulders"
+ ],
+ "Atlas Stone Trainer": [
+  "biceps",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Atlas Stones": [
+  "abdominals",
+  "adductors",
+  "biceps",
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Axle Deadlift": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Back Flyes - With Bands": [
+  "middle back",
+  "triceps"
+ ],
+ "Backward Drag": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Backward Medicine Ball Throw": [],
+ "Balance Board": [
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Ball Leg Curl": [
+  "calves",
+  "glutes"
+ ],
+ "Band Assisted Pull-Up": [
+  "abdominals",
+  "forearms",
+  "middle back"
+ ],
+ "Band Good Morning": [
+  "glutes",
+  "lower back"
+ ],
+ "Band Good Morning (Pull Through)": [
+  "glutes",
+  "lower back"
+ ],
+ "Band Hip Adductions": [],
+ "Band Pull Apart": [
+  "middle back",
+  "traps"
+ ],
+ "Band Skull Crusher": [],
+ "Barbell Ab Rollout": [
+  "lower back",
+  "shoulders"
+ ],
+ "Barbell Ab Rollout - On Knees": [
+  "lower back",
+  "shoulders"
+ ],
+ "Barbell Bench Press - Medium Grip": [
+  "shoulders",
+  "triceps"
+ ],
+ "Barbell Curl": [
+  "forearms"
+ ],
+ "Barbell Curls Lying Against An Incline": [],
+ "Barbell Deadlift": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lats",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Barbell Full Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Barbell Glute Bridge": [
+  "calves",
+  "hamstrings"
+ ],
+ "Barbell Guillotine Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Barbell Hack Squat": [
+  "calves",
+  "forearms",
+  "hamstrings"
+ ],
+ "Barbell Hip Thrust": [
+  "calves",
+  "hamstrings"
+ ],
+ "Barbell Incline Bench Press - Medium Grip": [
+  "shoulders",
+  "triceps"
+ ],
+ "Barbell Incline Shoulder Raise": [
+  "chest"
+ ],
+ "Barbell Lunge": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Barbell Rear Delt Row": [
+  "biceps",
+  "lats",
+  "middle back"
+ ],
+ "Barbell Rollout from Bench": [
+  "glutes",
+  "hamstrings",
+  "lats",
+  "shoulders"
+ ],
+ "Barbell Seated Calf Raise": [],
+ "Barbell Shoulder Press": [
+  "chest",
+  "triceps"
+ ],
+ "Barbell Shrug": [],
+ "Barbell Shrug Behind The Back": [
+  "forearms",
+  "middle back"
+ ],
+ "Barbell Side Bend": [
+  "lower back"
+ ],
+ "Barbell Side Split Squat": [
+  "calves",
+  "hamstrings",
+  "lower back"
+ ],
+ "Barbell Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Barbell Squat To A Bench": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Barbell Step Ups": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Barbell Walking Lunge": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Battling Ropes": [
+  "chest",
+  "forearms"
+ ],
+ "Bear Crawl Sled Drags": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Behind Head Chest Stretch": [
+  "shoulders"
+ ],
+ "Bench Dips": [
+  "chest",
+  "shoulders"
+ ],
+ "Bench Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Bench Press - Powerlifting": [
+  "chest",
+  "forearms",
+  "lats",
+  "shoulders"
+ ],
+ "Bench Press - With Bands": [
+  "shoulders",
+  "triceps"
+ ],
+ "Bench Press with Chains": [
+  "chest",
+  "lats",
+  "shoulders"
+ ],
+ "Bench Sprint": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Bent-Arm Barbell Pullover": [
+  "chest",
+  "lats",
+  "shoulders",
+  "triceps"
+ ],
+ "Bent-Arm Dumbbell Pullover": [
+  "lats",
+  "shoulders",
+  "triceps"
+ ],
+ "Bent-Knee Hip Raise": [],
+ "Bent Over Barbell Row": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "Bent Over Dumbbell Rear Delt Raise With Head On Bench": [],
+ "Bent Over Low-Pulley Side Lateral": [
+  "lower back",
+  "middle back",
+  "traps"
+ ],
+ "Bent Over One-Arm Long Bar Row": [
+  "biceps",
+  "lats",
+  "lower back",
+  "traps"
+ ],
+ "Bent Over Two-Arm Long Bar Row": [
+  "biceps",
+  "lats"
+ ],
+ "Bent Over Two-Dumbbell Row": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "Bent Over Two-Dumbbell Row With Palms In": [
+  "biceps",
+  "lats"
+ ],
+ "Bent Press": [
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "triceps"
+ ],
+ "Bicycling": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Bicycling, Stationary": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Board Press": [
+  "chest",
+  "forearms",
+  "lats",
+  "shoulders"
+ ],
+ "Body-Up": [
+  "abdominals",
+  "forearms"
+ ],
+ "Body Tricep Press": [],
+ "Bodyweight Flyes": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Bodyweight Mid Row": [
+  "biceps",
+  "lats"
+ ],
+ "Bodyweight Squat": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Bodyweight Walking Lunge": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Bosu Ball Cable Crunch With Side Bends": [],
+ "Bottoms-Up Clean From The Hang Position": [
+  "biceps",
+  "shoulders"
+ ],
+ "Bottoms Up": [],
+ "Box Jump (Multiple Response)": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Box Skip": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Box Squat": [
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Box Squat with Bands": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Box Squat with Chains": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Brachialis-SMR": [],
+ "Bradford/Rocky Presses": [
+  "triceps"
+ ],
+ "Burpees": [
+  "chest",
+  "shoulders",
+  "abdominals",
+  "hamstrings",
+  "calves"
+ ],
+ "Butt-Ups": [],
+ "Butt Lift (Bridge)": [
+  "hamstrings"
+ ],
+ "Butterfly": [],
+ "Cable Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Cable Crossover": [
+  "shoulders"
+ ],
+ "Cable Crunch": [],
+ "Cable Deadlifts": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Cable Hammer Curls - Rope Attachment": [],
+ "Cable Hip Adduction": [],
+ "Cable Incline Pushdown": [],
+ "Cable Incline Triceps Extension": [],
+ "Cable Internal Rotation": [],
+ "Cable Iron Cross": [],
+ "Cable Judo Flip": [],
+ "Cable Lying Triceps Extension": [],
+ "Cable One Arm Tricep Extension": [],
+ "Cable Preacher Curl": [
+  "forearms"
+ ],
+ "Cable Rear Delt Fly": [],
+ "Cable Reverse Crunch": [],
+ "Cable Rope Overhead Triceps Extension": [],
+ "Cable Rope Rear-Delt Rows": [
+  "biceps",
+  "middle back"
+ ],
+ "Cable Russian Twists": [],
+ "Cable Seated Crunch": [],
+ "Cable Seated Lateral Raise": [
+  "middle back",
+  "traps"
+ ],
+ "Cable Shoulder Press": [
+  "triceps"
+ ],
+ "Cable Shrugs": [],
+ "Cable Wrist Curl": [],
+ "Calf-Machine Shoulder Shrug": [],
+ "Calf Press": [],
+ "Calf Press On The Leg Press Machine": [],
+ "Calf Raise On A Dumbbell": [],
+ "Calf Raises - With Bands": [],
+ "Calf Stretch Elbows Against Wall": [],
+ "Calf Stretch Hands Against Wall": [],
+ "Calves-SMR": [],
+ "Car Deadlift": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "Car Drivers": [
+  "forearms"
+ ],
+ "Carioca Quick Step": [
+  "abdominals",
+  "abductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Cat Stretch": [
+  "middle back",
+  "traps"
+ ],
+ "Catch and Overhead Throw": [
+  "abdominals",
+  "chest",
+  "shoulders"
+ ],
+ "Chain Handle Extension": [],
+ "Chain Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Chair Leg Extended Stretch": [
+  "adductors"
+ ],
+ "Chair Lower Back Stretch": [
+  "lower back"
+ ],
+ "Chair Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Chair Upper Body Stretch": [
+  "biceps",
+  "chest"
+ ],
+ "Chest And Front Of Shoulder Stretch": [
+  "shoulders"
+ ],
+ "Chest Push from 3 point stance": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Chest Push (multiple response)": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Chest Push (single response)": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Chest Push with Run Release": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Chest Stretch on Stability Ball": [],
+ "Child's Pose": [
+  "glutes",
+  "middle back"
+ ],
+ "Chin-Up": [
+  "biceps",
+  "forearms",
+  "middle back"
+ ],
+ "Chin To Chest Stretch": [
+  "traps"
+ ],
+ "Circus Bell": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps",
+  "triceps"
+ ],
+ "Clean": [
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Clean Deadlift": [
+  "forearms",
+  "glutes",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Clean Pull": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "Clean Shrug": [
+  "forearms",
+  "shoulders"
+ ],
+ "Clean and Jerk": [
+  "abdominals",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "traps",
+  "triceps"
+ ],
+ "Clean and Press": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Clean from Blocks": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "traps"
+ ],
+ "Clock Push-Up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Close-Grip Barbell Bench Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Close-Grip Dumbbell Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Close-Grip EZ-Bar Curl with Band": [
+  "forearms"
+ ],
+ "Close-Grip EZ-Bar Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Close-Grip EZ Bar Curl": [
+  "forearms"
+ ],
+ "Close-Grip Front Lat Pulldown": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Close-Grip Push-Up off of a Dumbbell": [
+  "abdominals",
+  "chest",
+  "shoulders"
+ ],
+ "Close-Grip Standing Barbell Curl": [
+  "forearms"
+ ],
+ "Cocoons": [],
+ "Conan's Wheel": [
+  "abdominals",
+  "biceps",
+  "calves",
+  "forearms",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "Concentration Curls": [
+  "forearms"
+ ],
+ "Cross-Body Crunch": [],
+ "Cross Body Hammer Curl": [
+  "forearms"
+ ],
+ "Cross Over - With Bands": [
+  "biceps",
+  "shoulders"
+ ],
+ "Crossover Reverse Lunge": [
+  "abdominals",
+  "abductors",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Crucifix": [
+  "forearms"
+ ],
+ "Crunch - Hands Overhead": [],
+ "Crunch - Legs On Exercise Ball": [],
+ "Crunches": [],
+ "Cuban Press": [
+  "traps"
+ ],
+ "Dancer's Stretch": [
+  "abductors",
+  "glutes"
+ ],
+ "Dead Bug": [],
+ "Deadlift with Bands": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Deadlift with Chains": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Decline Barbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Decline Close-Grip Bench To Skull Crusher": [
+  "chest",
+  "shoulders"
+ ],
+ "Decline Crunch": [],
+ "Decline Dumbbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Decline Dumbbell Flyes": [],
+ "Decline Dumbbell Triceps Extension": [],
+ "Decline EZ Bar Triceps Extension": [],
+ "Decline Oblique Crunch": [],
+ "Decline Push-Up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Decline Reverse Crunch": [],
+ "Decline Smith Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Deficit Deadlift": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Depth Jump Leap": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Dip Machine": [
+  "chest",
+  "shoulders"
+ ],
+ "Dips - Chest Version": [
+  "shoulders",
+  "triceps"
+ ],
+ "Dips - Triceps Version": [
+  "chest",
+  "shoulders"
+ ],
+ "Donkey Calf Raises": [],
+ "Double Kettlebell Alternating Hang Clean": [
+  "biceps",
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Double Kettlebell Jerk": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "Double Kettlebell Push Press": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "Double Kettlebell Snatch": [
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Double Kettlebell Windmill": [
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Double Leg Butt Kick": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Downward Facing Balance": [
+  "abdominals",
+  "hamstrings"
+ ],
+ "Drag Curl": [
+  "forearms"
+ ],
+ "Drop Push": [
+  "shoulders",
+  "triceps"
+ ],
+ "Dumbbell Alternate Bicep Curl": [
+  "forearms"
+ ],
+ "Dumbbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Dumbbell Bench Press with Neutral Grip": [
+  "shoulders",
+  "triceps"
+ ],
+ "Dumbbell Bicep Curl": [
+  "forearms"
+ ],
+ "Dumbbell Clean": [
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Dumbbell Floor Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Dumbbell Flyes": [],
+ "Dumbbell Incline Row": [
+  "biceps",
+  "forearms",
+  "lats",
+  "shoulders"
+ ],
+ "Dumbbell Incline Shoulder Raise": [
+  "triceps"
+ ],
+ "Dumbbell Lunges": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Dumbbell Lying One-Arm Rear Lateral Raise": [
+  "middle back"
+ ],
+ "Dumbbell Lying Pronation": [],
+ "Dumbbell Lying Rear Lateral Raise": [],
+ "Dumbbell Lying Supination": [],
+ "Dumbbell One-Arm Shoulder Press": [
+  "triceps"
+ ],
+ "Dumbbell One-Arm Triceps Extension": [],
+ "Dumbbell One-Arm Upright Row": [
+  "biceps",
+  "traps"
+ ],
+ "Dumbbell Prone Incline Curl": [],
+ "Dumbbell Raise": [
+  "biceps"
+ ],
+ "Dumbbell Rear Lunge": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Dumbbell Scaption": [
+  "traps"
+ ],
+ "Dumbbell Seated Box Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Dumbbell Seated One-Leg Calf Raise": [],
+ "Dumbbell Shoulder Press": [
+  "triceps"
+ ],
+ "Dumbbell Shrug": [],
+ "Dumbbell Side Bend": [],
+ "Dumbbell Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Dumbbell Squat To A Bench": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Dumbbell Step Ups": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Dumbbell Tricep Extension -Pronated Grip": [],
+ "Dynamic Back Stretch": [],
+ "Dynamic Chest Stretch": [
+  "middle back"
+ ],
+ "EZ-Bar Curl": [],
+ "EZ-Bar Skullcrusher": [
+  "forearms"
+ ],
+ "Elbow Circles": [
+  "traps"
+ ],
+ "Elbow to Knee": [],
+ "Elbows Back": [
+  "shoulders"
+ ],
+ "Elevated Back Lunge": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Elevated Cable Rows": [
+  "middle back",
+  "traps"
+ ],
+ "Elliptical Trainer": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Exercise Ball Crunch": [],
+ "Exercise Ball Pull-In": [],
+ "Extended Range One-Arm Kettlebell Floor Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "External Rotation": [],
+ "External Rotation with Band": [],
+ "External Rotation with Cable": [],
+ "Face Pull": [
+  "middle back"
+ ],
+ "Fan Bike": [
+  "hamstrings",
+  "calves",
+  "shoulders",
+  "chest"
+ ],
+ "Farmer's Walk": [
+  "abdominals",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Fast Skipping": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Finger Curls": [],
+ "Flat Bench Cable Flyes": [],
+ "Flat Bench Leg Pull-In": [],
+ "Flat Bench Lying Leg Raise": [],
+ "Flexor Incline Dumbbell Curls": [],
+ "Floor Glute-Ham Raise": [
+  "calves",
+  "glutes"
+ ],
+ "Floor Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Floor Press with Chains": [
+  "chest",
+  "shoulders"
+ ],
+ "Flutter Kicks": [
+  "hamstrings"
+ ],
+ "Foot-SMR": [],
+ "Forward Drag with Press": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps",
+  "shoulders",
+  "triceps"
+ ],
+ "Frankenstein Squat": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Freehand Jump Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Frog Hops": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Frog Sit-Ups": [],
+ "Front Barbell Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Front Barbell Squat To A Bench": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Front Box Jump": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Front Cable Raise": [],
+ "Front Cone Hops (or hurdle hops)": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Front Dumbbell Raise": [],
+ "Front Incline Dumbbell Raise": [],
+ "Front Leg Raises": [],
+ "Front Plate Raise": [],
+ "Front Raise And Pullover": [
+  "lats",
+  "shoulders",
+  "triceps"
+ ],
+ "Front Squat (Clean Grip)": [
+  "abdominals",
+  "glutes",
+  "hamstrings"
+ ],
+ "Front Squats With Two Kettlebells": [
+  "calves",
+  "glutes"
+ ],
+ "Front Two-Dumbbell Raise": [],
+ "Full Range-Of-Motion Lat Pulldown": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Gironda Sternum Chins": [
+  "biceps",
+  "middle back"
+ ],
+ "Glute Ham Raise": [
+  "calves",
+  "glutes"
+ ],
+ "Glute Kickback": [
+  "hamstrings"
+ ],
+ "Goblet Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Good Morning": [
+  "abdominals",
+  "glutes",
+  "lower back"
+ ],
+ "Good Morning off Pins": [
+  "abdominals",
+  "glutes",
+  "lower back"
+ ],
+ "Gorilla Chin/Crunch": [
+  "biceps",
+  "lats"
+ ],
+ "Groin and Back Stretch": [],
+ "Groiners": [],
+ "Hack Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Hammer Curls": [],
+ "Hammer Grip Incline DB Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Hamstring-SMR": [],
+ "Hamstring Stretch": [],
+ "Handstand Push-Ups": [
+  "triceps"
+ ],
+ "Hang Clean": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "Hang Clean - Below the Knees": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "Hang Snatch": [
+  "abdominals",
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Hang Snatch - Below Knees": [
+  "abdominals",
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Hanging Bar Good Morning": [
+  "abdominals",
+  "glutes",
+  "lower back"
+ ],
+ "Hanging Leg Raise": [],
+ "Hanging Pike": [],
+ "Heaving Snatch Balance": [
+  "abdominals",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Heavy Bag Thrust": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "High Cable Curls": [],
+ "Hip Circles (prone)": [
+  "adductors"
+ ],
+ "Hip Extension with Bands": [
+  "hamstrings"
+ ],
+ "Hip Flexion with Band": [],
+ "Hip Lift with Band": [
+  "calves",
+  "hamstrings"
+ ],
+ "Hug A Ball": [
+  "calves",
+  "glutes"
+ ],
+ "Hug Knees To Chest": [
+  "glutes"
+ ],
+ "Hurdle Hops": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Hyperextensions (Back Extensions)": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Hyperextensions With No Hyperextension Bench": [
+  "glutes",
+  "hamstrings"
+ ],
+ "IT Band and Glute Stretch": [],
+ "Iliotibial Tract-SMR": [],
+ "Inchworm": [],
+ "Incline Barbell Triceps Extension": [
+  "forearms"
+ ],
+ "Incline Bench Pull": [
+  "lats",
+  "shoulders"
+ ],
+ "Incline Cable Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Cable Flye": [
+  "shoulders"
+ ],
+ "Incline Dumbbell Bench With Palms Facing In": [
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Dumbbell Curl": [],
+ "Incline Dumbbell Flyes": [
+  "shoulders"
+ ],
+ "Incline Dumbbell Flyes - With A Twist": [
+  "shoulders"
+ ],
+ "Incline Dumbbell Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Hammer Curls": [],
+ "Incline Inner Biceps Curl": [],
+ "Incline Push-Up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Push-Up Close-Grip": [
+  "chest",
+  "shoulders"
+ ],
+ "Incline Push-Up Depth Jump": [
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Push-Up Medium": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Push-Up Reverse Grip": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Incline Push-Up Wide": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Intermediate Groin Stretch": [],
+ "Intermediate Hip Flexor and Quad Stretch": [],
+ "Internal Rotation with Band": [],
+ "Inverted Row": [
+  "lats"
+ ],
+ "Inverted Row with Straps": [
+  "biceps",
+  "lats"
+ ],
+ "Iron Cross": [
+  "chest",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Iron Crosses (stretch)": [],
+ "Isometric Chest Squeezes": [
+  "shoulders",
+  "triceps"
+ ],
+ "Isometric Neck Exercise - Front And Back": [],
+ "Isometric Neck Exercise - Sides": [],
+ "Isometric Wipers": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "JM Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Jackknife Sit-Up": [],
+ "Janda Sit-Up": [],
+ "Jefferson Squats": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "Jerk Balance": [
+  "glutes",
+  "hamstrings",
+  "quadriceps",
+  "triceps"
+ ],
+ "Jerk Dip Squat": [
+  "abdominals",
+  "calves"
+ ],
+ "Jogging, Treadmill": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Jumping Jacks": [
+  "calves",
+  "shoulders"
+ ],
+ "Keg Load": [
+  "abdominals",
+  "biceps",
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "middle back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Kettlebell Arnold Press": [
+  "triceps"
+ ],
+ "Kettlebell Dead Clean": [
+  "calves",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Kettlebell Figure 8": [
+  "hamstrings",
+  "shoulders"
+ ],
+ "Kettlebell Halo": [
+  "traps",
+  "middle back",
+  "abdominals",
+  "triceps"
+ ],
+ "Kettlebell Halo with Overhead Extension": [
+  "traps",
+  "middle back",
+  "abdominals"
+ ],
+ "Kettlebell Hang Clean": [
+  "calves",
+  "glutes",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "Kettlebell One-Legged Deadlift": [
+  "glutes",
+  "lower back"
+ ],
+ "Kettlebell Overhead Triceps Extension": [
+  "shoulders",
+  "abdominals"
+ ],
+ "Kettlebell Pass Between The Legs": [
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Kettlebell Pirate Ships": [
+  "abdominals"
+ ],
+ "Kettlebell Pistol Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Kettlebell Seated Press": [
+  "triceps"
+ ],
+ "Kettlebell Seesaw Press": [
+  "triceps"
+ ],
+ "Kettlebell Sumo High Pull": [
+  "adductors",
+  "glutes",
+  "hamstrings",
+  "quadriceps",
+  "shoulders"
+ ],
+ "Kettlebell Thruster": [
+  "quadriceps",
+  "triceps"
+ ],
+ "Kettlebell Turkish Get-Up (Lunge style)": [
+  "abdominals",
+  "hamstrings",
+  "quadriceps",
+  "triceps"
+ ],
+ "Kettlebell Turkish Get-Up (Squat style)": [
+  "abdominals",
+  "calves",
+  "hamstrings",
+  "quadriceps",
+  "triceps"
+ ],
+ "Kettlebell Windmill": [
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Kickboard Swimming": [
+  "calves",
+  "glutes"
+ ],
+ "Kipping Muscle Up": [
+  "abdominals",
+  "biceps",
+  "forearms",
+  "middle back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Knee Across The Body": [
+  "abductors",
+  "lower back"
+ ],
+ "Knee Circles": [
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Knee/Hip Raise On Parallel Bars": [],
+ "Knee Tuck Jump": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Kneeling Arm Drill": [
+  "abdominals"
+ ],
+ "Kneeling Cable Crunch With Alternating Oblique Twists": [],
+ "Kneeling Cable Triceps Extension": [],
+ "Kneeling Forearm Stretch": [],
+ "Kneeling High Pulley Row": [
+  "biceps",
+  "middle back"
+ ],
+ "Kneeling Hip Flexor": [
+  "quadriceps"
+ ],
+ "Kneeling Jump Squat": [
+  "calves",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Kneeling Single-Arm High Pulley Row": [
+  "biceps",
+  "middle back"
+ ],
+ "Kneeling Squat": [
+  "abdominals",
+  "hamstrings",
+  "lower back"
+ ],
+ "Landmine 180's": [
+  "glutes",
+  "lower back",
+  "shoulders"
+ ],
+ "Landmine Linear Jammer": [
+  "abdominals",
+  "calves",
+  "chest",
+  "hamstrings",
+  "quadriceps",
+  "triceps"
+ ],
+ "Lateral Bound": [
+  "abductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Lateral Box Jump": [
+  "abductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Lateral Cone Hops": [
+  "abductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Lateral Raise - With Bands": [],
+ "Latissimus Dorsi-SMR": [],
+ "Leg-Over Floor Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Leg-Up Hamstring Stretch": [],
+ "Leg Extensions": [],
+ "Leg Lift": [
+  "hamstrings"
+ ],
+ "Leg Press": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Leg Pull-In": [],
+ "Leverage Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Leverage Deadlift": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Leverage Decline Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Leverage High Row": [
+  "lats"
+ ],
+ "Leverage Incline Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Leverage Iso Row": [
+  "biceps",
+  "middle back"
+ ],
+ "Leverage Shoulder Press": [
+  "triceps"
+ ],
+ "Leverage Shrug": [
+  "forearms"
+ ],
+ "Linear 3-Part Start Technique": [
+  "calves",
+  "quadriceps"
+ ],
+ "Linear Acceleration Wall Drill": [
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Linear Depth Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Log Lift": [
+  "abdominals",
+  "chest",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "traps",
+  "triceps"
+ ],
+ "London Bridges": [
+  "biceps",
+  "forearms",
+  "middle back"
+ ],
+ "Looking At Ceiling": [],
+ "Low Cable Crossover": [
+  "shoulders"
+ ],
+ "Low Cable Triceps Extension": [],
+ "Low Pulley Row To Neck": [
+  "biceps",
+  "middle back",
+  "traps"
+ ],
+ "Lower Back-SMR": [],
+ "Lower Back Curl": [],
+ "Lunge Pass Through": [
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Lunge Sprint": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Lying Bent Leg Groin": [],
+ "Lying Cable Curl": [],
+ "Lying Cambered Barbell Row": [
+  "biceps",
+  "lats",
+  "traps"
+ ],
+ "Lying Close-Grip Bar Curl On High Pulley": [],
+ "Lying Close-Grip Barbell Triceps Extension Behind The Head": [],
+ "Lying Close-Grip Barbell Triceps Press To Chin": [],
+ "Lying Crossover": [],
+ "Lying Dumbbell Tricep Extension": [
+  "chest",
+  "shoulders"
+ ],
+ "Lying Face Down Plate Neck Resistance": [],
+ "Lying Face Up Plate Neck Resistance": [],
+ "Lying Glute": [
+  "abductors"
+ ],
+ "Lying Hamstring": [
+  "calves"
+ ],
+ "Lying High Bench Barbell Curl": [],
+ "Lying Leg Curls": [],
+ "Lying Machine Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Lying One-Arm Lateral Raise": [],
+ "Lying Prone Quadriceps": [],
+ "Lying Rear Delt Raise": [],
+ "Lying Supine Dumbbell Curl": [],
+ "Lying T-Bar Row": [
+  "biceps",
+  "lats"
+ ],
+ "Lying Triceps Press": [],
+ "Machine Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Machine Bicep Curl": [],
+ "Machine Preacher Curls": [],
+ "Machine Shoulder (Military) Press": [
+  "triceps"
+ ],
+ "Machine Triceps Extension": [],
+ "Medicine Ball Chest Pass": [
+  "shoulders",
+  "triceps"
+ ],
+ "Medicine Ball Full Twist": [
+  "shoulders"
+ ],
+ "Medicine Ball Scoop Throw": [
+  "abdominals",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Middle Back Shrug": [],
+ "Middle Back Stretch": [
+  "abdominals",
+  "lats",
+  "lower back"
+ ],
+ "Mixed Grip Chin": [
+  "biceps",
+  "lats"
+ ],
+ "Monster Walk": [],
+ "Mountain Climbers": [
+  "chest",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Moving Claw Series": [
+  "calves",
+  "quadriceps"
+ ],
+ "Muscle Snatch": [
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "triceps"
+ ],
+ "Muscle Up": [
+  "abdominals",
+  "biceps",
+  "forearms",
+  "middle back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Narrow Stance Hack Squats": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Narrow Stance Leg Press": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Narrow Stance Squats": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Natural Glute Ham Raise": [
+  "calves",
+  "glutes",
+  "lower back"
+ ],
+ "Neck-SMR": [],
+ "Neck Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Oblique Crunches": [],
+ "Oblique Crunches - On The Floor": [],
+ "Olympic Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "On-Your-Back Quad Stretch": [],
+ "On Your Side Quad Stretch": [],
+ "One-Arm Dumbbell Row": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "One-Arm Flat Bench Dumbbell Flye": [],
+ "One-Arm High-Pulley Cable Side Bends": [],
+ "One-Arm Incline Lateral Raise": [],
+ "One-Arm Kettlebell Clean": [
+  "glutes",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "One-Arm Kettlebell Clean and Jerk": [],
+ "One-Arm Kettlebell Floor Press": [
+  "triceps"
+ ],
+ "One-Arm Kettlebell Jerk": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "One-Arm Kettlebell Military Press To The Side": [
+  "triceps"
+ ],
+ "One-Arm Kettlebell Para Press": [
+  "triceps"
+ ],
+ "One-Arm Kettlebell Push Press": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "One-Arm Kettlebell Row": [
+  "biceps",
+  "lats"
+ ],
+ "One-Arm Kettlebell Snatch": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps",
+  "triceps"
+ ],
+ "One-Arm Kettlebell Split Jerk": [
+  "glutes",
+  "hamstrings",
+  "quadriceps",
+  "triceps"
+ ],
+ "One-Arm Kettlebell Split Snatch": [
+  "hamstrings",
+  "quadriceps"
+ ],
+ "One-Arm Kettlebell Swings": [
+  "calves",
+  "glutes",
+  "lower back",
+  "shoulders"
+ ],
+ "One-Arm Long Bar Row": [
+  "biceps",
+  "lats"
+ ],
+ "One-Arm Medicine Ball Slam": [
+  "lats",
+  "shoulders"
+ ],
+ "One-Arm Open Palm Kettlebell Clean": [
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders"
+ ],
+ "One-Arm Overhead Kettlebell Squats": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "One-Arm Side Deadlift": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "One-Arm Side Laterals": [],
+ "One-Legged Cable Kickback": [
+  "hamstrings"
+ ],
+ "One Arm Against Wall": [],
+ "One Arm Chin-Up": [
+  "biceps",
+  "forearms",
+  "lats"
+ ],
+ "One Arm Dumbbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "One Arm Dumbbell Preacher Curl": [],
+ "One Arm Floor Press": [
+  "chest",
+  "shoulders"
+ ],
+ "One Arm Lat Pulldown": [
+  "biceps",
+  "middle back"
+ ],
+ "One Arm Pronated Dumbbell Triceps Extension": [],
+ "One Arm Supinated Dumbbell Triceps Extension": [],
+ "One Half Locust": [
+  "abdominals",
+  "biceps",
+  "chest"
+ ],
+ "One Handed Hang": [
+  "biceps"
+ ],
+ "One Knee To Chest": [
+  "hamstrings",
+  "lower back"
+ ],
+ "One Leg Barbell Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Open Palm Kettlebell Clean": [
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders"
+ ],
+ "Otis-Up": [
+  "chest",
+  "shoulders",
+  "triceps"
+ ],
+ "Overhead Cable Curl": [],
+ "Overhead Lat": [
+  "triceps"
+ ],
+ "Overhead Slam": [],
+ "Overhead Squat": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "triceps"
+ ],
+ "Overhead Stretch": [
+  "chest",
+  "forearms",
+  "lats",
+  "triceps"
+ ],
+ "Overhead Triceps": [
+  "lats"
+ ],
+ "Pallof Press": [
+  "chest",
+  "shoulders",
+  "triceps"
+ ],
+ "Pallof Press With Rotation": [
+  "chest",
+  "shoulders",
+  "triceps"
+ ],
+ "Palms-Down Dumbbell Wrist Curl Over A Bench": [],
+ "Palms-Down Wrist Curl Over A Bench": [],
+ "Palms-Up Barbell Wrist Curl Over A Bench": [],
+ "Palms-Up Dumbbell Wrist Curl Over A Bench": [],
+ "Parallel Bar Dip": [
+  "chest",
+  "shoulders"
+ ],
+ "Pelvic Tilt Into Bridge": [],
+ "Peroneals-SMR": [],
+ "Peroneals Stretch": [],
+ "Physioball Hip Bridge": [
+  "hamstrings"
+ ],
+ "Pin Presses": [
+  "chest",
+  "forearms",
+  "lats",
+  "middle back",
+  "shoulders"
+ ],
+ "Piriformis-SMR": [],
+ "Plank": [],
+ "Plate Pinch": [],
+ "Plate Twist": [],
+ "Platform Hamstring Slides": [
+  "glutes"
+ ],
+ "Plie Dumbbell Squat": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Plyo Kettlebell Pushups": [
+  "shoulders",
+  "triceps"
+ ],
+ "Plyo Push-up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Posterior Tibialis Stretch": [],
+ "Power Clean": [
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Power Clean from Blocks": [
+  "quadriceps"
+ ],
+ "Power Jerk": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Power Partials": [],
+ "Power Snatch": [
+  "calves",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Power Snatch from Blocks": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Power Stairs": [
+  "adductors",
+  "calves",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Preacher Curl": [],
+ "Preacher Hammer Dumbbell Curl": [
+  "forearms"
+ ],
+ "Press Sit-Up": [
+  "chest",
+  "shoulders",
+  "triceps"
+ ],
+ "Prone Manual Hamstring": [],
+ "Prowler Sprint": [
+  "calves",
+  "chest",
+  "glutes",
+  "quadriceps",
+  "shoulders"
+ ],
+ "Pull Through": [
+  "hamstrings",
+  "lower back"
+ ],
+ "Pullups": [
+  "biceps",
+  "middle back"
+ ],
+ "Push-Up Wide": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Push-Ups - Close Triceps Position": [
+  "chest",
+  "shoulders"
+ ],
+ "Push-Ups With Feet Elevated": [
+  "shoulders",
+  "triceps"
+ ],
+ "Push-Ups With Feet On An Exercise Ball": [
+  "shoulders",
+  "triceps"
+ ],
+ "Push Press": [
+  "quadriceps",
+  "triceps"
+ ],
+ "Push Press - Behind the Neck": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "Push Up to Side Plank": [
+  "abdominals",
+  "shoulders",
+  "triceps"
+ ],
+ "Pushups": [
+  "shoulders",
+  "triceps"
+ ],
+ "Pushups (Close and Wide Hand Positions)": [
+  "shoulders",
+  "triceps"
+ ],
+ "Pyramid": [
+  "shoulders"
+ ],
+ "Quad Stretch": [],
+ "Quadriceps-SMR": [],
+ "Quick Leap": [
+  "calves",
+  "hamstrings"
+ ],
+ "Rack Delivery": [
+  "forearms",
+  "traps"
+ ],
+ "Rack Pull with Bands": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "quadriceps",
+  "traps"
+ ],
+ "Rack Pulls": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "traps"
+ ],
+ "Rear Leg Raises": [],
+ "Recumbent Bike": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Return Push from Stance": [
+  "chest",
+  "triceps"
+ ],
+ "Reverse Band Bench Press": [
+  "chest",
+  "forearms",
+  "lats",
+  "middle back",
+  "shoulders"
+ ],
+ "Reverse Band Box Squat": [
+  "abductors",
+  "adductors",
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Reverse Band Deadlift": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Reverse Band Power Squat": [
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Reverse Band Sumo Deadlift": [
+  "abductors",
+  "adductors",
+  "calves",
+  "forearms",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Reverse Barbell Curl": [
+  "forearms"
+ ],
+ "Reverse Barbell Preacher Curls": [
+  "forearms"
+ ],
+ "Reverse Cable Curl": [
+  "forearms"
+ ],
+ "Reverse Crunch": [],
+ "Reverse Flyes": [],
+ "Reverse Flyes With External Rotation": [],
+ "Reverse Grip Bent-Over Rows": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "Reverse Grip Triceps Pushdown": [],
+ "Reverse Hyperextension": [
+  "calves",
+  "glutes"
+ ],
+ "Reverse Machine Flyes": [],
+ "Reverse Plate Curls": [
+  "forearms"
+ ],
+ "Reverse Triceps Bench Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Rhomboids-SMR": [
+  "traps"
+ ],
+ "Rickshaw Carry": [
+  "abdominals",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Rickshaw Deadlift": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "Ring Dips": [
+  "chest",
+  "shoulders"
+ ],
+ "Rocket Jump": [
+  "calves",
+  "hamstrings"
+ ],
+ "Rocking Standing Calf Raise": [],
+ "Rocky Pull-Ups/Pulldowns": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Romanian Deadlift": [
+  "calves",
+  "glutes",
+  "lower back"
+ ],
+ "Romanian Deadlift from Deficit": [
+  "forearms",
+  "glutes",
+  "lower back",
+  "traps"
+ ],
+ "Rope Climb": [
+  "biceps",
+  "forearms",
+  "middle back",
+  "shoulders"
+ ],
+ "Rope Crunch": [],
+ "Rope Jumping": [
+  "calves",
+  "hamstrings"
+ ],
+ "Rope Straight-Arm Pulldown": [],
+ "Round The World Shoulder Stretch": [
+  "biceps",
+  "chest"
+ ],
+ "Rowing, On Water": [
+  "shoulders",
+  "biceps",
+  "abdominals"
+ ],
+ "Rowing, Stationary": [
+  "biceps",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "middle back"
+ ],
+ "Runner's Stretch": [
+  "calves"
+ ],
+ "Running, Treadmill": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Russian Twist": [
+  "lower back"
+ ],
+ "Sandbag Load": [
+  "abdominals",
+  "biceps",
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "middle back",
+  "shoulders",
+  "traps"
+ ],
+ "Scapular Pull-Up": [
+  "lats",
+  "middle back"
+ ],
+ "Scissor Kick": [],
+ "Scissors Jump": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Seated Band Hamstring Curl": [],
+ "Seated Barbell Military Press": [
+  "triceps"
+ ],
+ "Seated Barbell Twist": [],
+ "Seated Bent-Over One-Arm Dumbbell Triceps Extension": [],
+ "Seated Bent-Over Rear Delt Raise": [],
+ "Seated Bent-Over Two-Arm Dumbbell Triceps Extension": [],
+ "Seated Biceps": [
+  "chest",
+  "shoulders"
+ ],
+ "Seated Cable Rows": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "Seated Cable Shoulder Press": [
+  "triceps"
+ ],
+ "Seated Calf Raise": [],
+ "Seated Calf Stretch": [
+  "hamstrings",
+  "lower back"
+ ],
+ "Seated Close-Grip Concentration Barbell Curl": [],
+ "Seated Dumbbell Curl": [],
+ "Seated Dumbbell Inner Biceps Curl": [],
+ "Seated Dumbbell Palms-Down Wrist Curl": [],
+ "Seated Dumbbell Palms-Up Wrist Curl": [],
+ "Seated Dumbbell Press": [
+  "triceps"
+ ],
+ "Seated Flat Bench Leg Pull-In": [],
+ "Seated Floor Hamstring Stretch": [
+  "calves"
+ ],
+ "Seated Front Deltoid": [
+  "chest"
+ ],
+ "Seated Glute": [
+  "adductors"
+ ],
+ "Seated Good Mornings": [
+  "glutes"
+ ],
+ "Seated Hamstring": [
+  "calves"
+ ],
+ "Seated Hamstring and Calf Stretch": [
+  "calves"
+ ],
+ "Seated Head Harness Neck Resistance": [],
+ "Seated Leg Curl": [],
+ "Seated Leg Tucks": [],
+ "Seated One-Arm Dumbbell Palms-Down Wrist Curl": [],
+ "Seated One-Arm Dumbbell Palms-Up Wrist Curl": [],
+ "Seated One-arm Cable Pulley Rows": [
+  "biceps",
+  "lats",
+  "traps"
+ ],
+ "Seated Overhead Stretch": [],
+ "Seated Palm-Up Barbell Wrist Curl": [],
+ "Seated Palms-Down Barbell Wrist Curl": [],
+ "Seated Side Lateral Raise": [],
+ "Seated Triceps Press": [],
+ "Seated Two-Arm Palms-Up Low-Pulley Wrist Curl": [],
+ "See-Saw Press (Alternating Side Press)": [
+  "abdominals",
+  "triceps"
+ ],
+ "Shadow Boxing": [
+  "triceps",
+  "abdominals",
+  "calves"
+ ],
+ "Shotgun Row": [
+  "biceps",
+  "middle back"
+ ],
+ "Shoulder Circles": [
+  "traps"
+ ],
+ "Shoulder Press - With Bands": [
+  "triceps"
+ ],
+ "Shoulder Raise": [
+  "lats"
+ ],
+ "Shoulder Stretch": [],
+ "Side-Lying Floor Stretch": [],
+ "Side Bridge": [
+  "shoulders"
+ ],
+ "Side Hop-Sprint": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Side Jackknife": [],
+ "Side Lateral Raise": [],
+ "Side Laterals to Front Raise": [
+  "traps"
+ ],
+ "Side Leg Raises": [],
+ "Side Lying Groin Stretch": [
+  "hamstrings"
+ ],
+ "Side Neck Stretch": [],
+ "Side Standing Long Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Side To Side Chins": [
+  "biceps",
+  "forearms",
+  "middle back",
+  "shoulders"
+ ],
+ "Side Wrist Pull": [
+  "forearms",
+  "lats"
+ ],
+ "Side to Side Box Shuffle": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Single-Arm Cable Crossover": [],
+ "Single-Arm Linear Jammer": [
+  "chest",
+  "triceps"
+ ],
+ "Single-Arm Push-Up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Single-Cone Sprint Drill": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Single-Leg High Box Squat": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Single-Leg Hop Progression": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Single-Leg Lateral Hop": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Single-Leg Leg Extension": [],
+ "Single-Leg Stride Jump": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Single Dumbbell Raise": [
+  "forearms",
+  "traps"
+ ],
+ "Single Leg Butt Kick": [
+  "calves",
+  "hamstrings"
+ ],
+ "Single Leg Glute Bridge": [
+  "hamstrings"
+ ],
+ "Single Leg Push-off": [
+  "calves",
+  "hamstrings"
+ ],
+ "Sit-Up": [],
+ "Sit Squats": [
+  "abductors",
+  "glutes",
+  "hamstrings"
+ ],
+ "Skating": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Sled Drag - Harness": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Sled Overhead Backward Walk": [
+  "calves",
+  "middle back",
+  "quadriceps"
+ ],
+ "Sled Overhead Triceps Extension": [],
+ "Sled Push": [
+  "calves",
+  "chest",
+  "glutes",
+  "hamstrings",
+  "triceps"
+ ],
+ "Sled Reverse Flye": [],
+ "Sled Row": [
+  "biceps",
+  "lats"
+ ],
+ "Sledgehammer Swings": [
+  "calves",
+  "forearms",
+  "lats",
+  "middle back",
+  "shoulders"
+ ],
+ "Smith Incline Shoulder Raise": [
+  "chest"
+ ],
+ "Smith Machine Behind the Back Shrug": [
+  "shoulders"
+ ],
+ "Smith Machine Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Smith Machine Bent Over Row": [
+  "biceps",
+  "lats",
+  "shoulders"
+ ],
+ "Smith Machine Calf Raise": [],
+ "Smith Machine Close-Grip Bench Press": [
+  "chest",
+  "shoulders"
+ ],
+ "Smith Machine Decline Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Smith Machine Hang Power Clean": [
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps"
+ ],
+ "Smith Machine Hip Raise": [],
+ "Smith Machine Incline Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Smith Machine Leg Press": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Smith Machine One-Arm Upright Row": [
+  "biceps",
+  "traps"
+ ],
+ "Smith Machine Overhead Shoulder Press": [
+  "triceps"
+ ],
+ "Smith Machine Pistol Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Smith Machine Reverse Calf Raises": [],
+ "Smith Machine Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Smith Machine Stiff-Legged Deadlift": [
+  "glutes",
+  "lower back"
+ ],
+ "Smith Machine Upright Row": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Smith Single-Leg Split Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Snatch": [
+  "biceps",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Snatch Balance": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Snatch Deadlift": [
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Snatch Pull": [
+  "calves",
+  "glutes",
+  "lower back",
+  "quadriceps",
+  "traps"
+ ],
+ "Snatch Shrug": [
+  "forearms",
+  "shoulders"
+ ],
+ "Snatch from Blocks": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Speed Band Overhead Triceps": [],
+ "Speed Box Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Speed Squats": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Spell Caster": [
+  "glutes",
+  "shoulders"
+ ],
+ "Spider Crawl": [
+  "chest",
+  "shoulders",
+  "triceps"
+ ],
+ "Spider Curl": [],
+ "Spinal Stretch": [
+  "lats",
+  "lower back",
+  "neck",
+  "traps"
+ ],
+ "Split Clean": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps"
+ ],
+ "Split Jerk": [
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Split Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Split Snatch": [
+  "calves",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "quadriceps",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Split Squat with Dumbbells": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Split Squats": [
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Squat Jerk": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders",
+  "triceps"
+ ],
+ "Squat with Bands": [
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Squat with Chains": [
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Squat with Plate Movers": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Squats - With Bands": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Stairmaster": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Standing Alternating Dumbbell Press": [
+  "triceps"
+ ],
+ "Standing Barbell Calf Raise": [],
+ "Standing Barbell Press Behind Neck": [
+  "triceps"
+ ],
+ "Standing Bent-Over One-Arm Dumbbell Triceps Extension": [
+  "shoulders"
+ ],
+ "Standing Bent-Over Two-Arm Dumbbell Triceps Extension": [],
+ "Standing Biceps Cable Curl": [],
+ "Standing Biceps Stretch": [
+  "chest",
+  "shoulders"
+ ],
+ "Standing Bradford Press": [
+  "triceps"
+ ],
+ "Standing Cable Chest Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Standing Cable Lift": [
+  "shoulders"
+ ],
+ "Standing Cable Wood Chop": [
+  "shoulders"
+ ],
+ "Standing Calf Raises": [],
+ "Standing Concentration Curl": [
+  "forearms"
+ ],
+ "Standing Dumbbell Calf Raise": [],
+ "Standing Dumbbell Press": [
+  "triceps"
+ ],
+ "Standing Dumbbell Reverse Curl": [
+  "forearms"
+ ],
+ "Standing Dumbbell Straight-Arm Front Delt Raise Above Head": [],
+ "Standing Dumbbell Triceps Extension": [],
+ "Standing Dumbbell Upright Row": [
+  "biceps",
+  "shoulders"
+ ],
+ "Standing Elevated Quad Stretch": [],
+ "Standing Front Barbell Raise Over Head": [],
+ "Standing Gastrocnemius Calf Stretch": [
+  "hamstrings"
+ ],
+ "Standing Hamstring and Calf Stretch": [],
+ "Standing Hip Circles": [
+  "adductors"
+ ],
+ "Standing Hip Flexors": [],
+ "Standing Inner-Biceps Curl": [],
+ "Standing Lateral Stretch": [],
+ "Standing Leg Curl": [],
+ "Standing Long Jump": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Standing Low-Pulley Deltoid Raise": [
+  "forearms"
+ ],
+ "Standing Low-Pulley One-Arm Triceps Extension": [
+  "chest",
+  "shoulders"
+ ],
+ "Standing Military Press": [
+  "triceps"
+ ],
+ "Standing Olympic Plate Hand Squeeze": [
+  "biceps"
+ ],
+ "Standing One-Arm Cable Curl": [],
+ "Standing One-Arm Dumbbell Curl Over Incline Bench": [],
+ "Standing One-Arm Dumbbell Triceps Extension": [
+  "chest",
+  "shoulders"
+ ],
+ "Standing Overhead Barbell Triceps Extension": [
+  "shoulders"
+ ],
+ "Standing Palm-In One-Arm Dumbbell Press": [
+  "triceps"
+ ],
+ "Standing Palms-In Dumbbell Press": [
+  "triceps"
+ ],
+ "Standing Palms-Up Barbell Behind The Back Wrist Curl": [],
+ "Standing Pelvic Tilt": [
+  "glutes"
+ ],
+ "Standing Rope Crunch": [],
+ "Standing Soleus And Achilles Stretch": [],
+ "Standing Toe Touches": [
+  "calves"
+ ],
+ "Standing Towel Triceps Extension": [],
+ "Standing Two-Arm Overhead Throw": [
+  "chest",
+  "lats"
+ ],
+ "Star Jump": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "shoulders"
+ ],
+ "Step-up with Knee Raise": [
+  "hamstrings",
+  "quadriceps"
+ ],
+ "Step Mill": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Stiff-Legged Barbell Deadlift": [
+  "glutes",
+  "lower back"
+ ],
+ "Stiff-Legged Dumbbell Deadlift": [
+  "glutes",
+  "lower back"
+ ],
+ "Stiff Leg Barbell Good Morning": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Stomach Vacuum": [],
+ "Straight-Arm Dumbbell Pullover": [
+  "lats",
+  "shoulders",
+  "triceps"
+ ],
+ "Straight-Arm Pulldown": [],
+ "Straight Bar Bench Mid Rows": [
+  "biceps",
+  "lats"
+ ],
+ "Straight Raises on Incline Bench": [
+  "traps"
+ ],
+ "Stride Jump Crossover": [
+  "abductors",
+  "adductors",
+  "calves",
+  "hamstrings"
+ ],
+ "Sumo Deadlift": [
+  "adductors",
+  "forearms",
+  "glutes",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Sumo Deadlift with Bands": [
+  "adductors",
+  "forearms",
+  "glutes",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Sumo Deadlift with Chains": [
+  "abductors",
+  "adductors",
+  "forearms",
+  "glutes",
+  "lower back",
+  "middle back",
+  "quadriceps",
+  "traps"
+ ],
+ "Superman": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Supine Chest Throw": [
+  "chest",
+  "shoulders"
+ ],
+ "Supine One-Arm Overhead Throw": [
+  "chest",
+  "lats",
+  "shoulders"
+ ],
+ "Supine Two-Arm Overhead Throw": [
+  "chest",
+  "lats",
+  "shoulders"
+ ],
+ "Suspended Fallout": [
+  "chest",
+  "lower back",
+  "shoulders"
+ ],
+ "Suspended Push-Up": [
+  "shoulders",
+  "triceps"
+ ],
+ "Suspended Reverse Crunch": [],
+ "Suspended Row": [
+  "biceps",
+  "lats"
+ ],
+ "Suspended Split Squat": [
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Svend Press": [
+  "forearms",
+  "shoulders",
+  "triceps"
+ ],
+ "Swimming, Backstroke": [
+  "shoulders",
+  "triceps",
+  "calves"
+ ],
+ "Swimming, Breaststroke": [
+  "shoulders",
+  "quadriceps",
+  "calves"
+ ],
+ "Swimming, Butterfly": [
+  "chest",
+  "shoulders",
+  "abdominals"
+ ],
+ "Swimming, Freestyle": [
+  "shoulders",
+  "triceps",
+  "calves"
+ ],
+ "T-Bar Row with Handle": [
+  "biceps",
+  "lats"
+ ],
+ "Tate Press": [
+  "chest",
+  "shoulders"
+ ],
+ "The Straddle": [
+  "adductors",
+  "calves"
+ ],
+ "Thigh Abductor": [
+  "glutes"
+ ],
+ "Thigh Adductor": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Tire Flip": [
+  "calves",
+  "chest",
+  "forearms",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "shoulders",
+  "traps",
+  "triceps"
+ ],
+ "Toe Touchers": [],
+ "Torso Rotation": [],
+ "Trail Running/Walking": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Trap Bar Deadlift": [
+  "glutes",
+  "hamstrings"
+ ],
+ "Tricep Dumbbell Kickback": [],
+ "Tricep Side Stretch": [
+  "shoulders"
+ ],
+ "Triceps Overhead Extension with Rope": [],
+ "Triceps Pushdown": [],
+ "Triceps Pushdown - Rope Attachment": [],
+ "Triceps Pushdown - V-Bar Attachment": [],
+ "Triceps Stretch": [
+  "lats"
+ ],
+ "Tuck Crunch": [],
+ "Two-Arm Dumbbell Preacher Curl": [],
+ "Two-Arm Kettlebell Clean": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back",
+  "traps"
+ ],
+ "Two-Arm Kettlebell Jerk": [
+  "calves",
+  "quadriceps",
+  "triceps"
+ ],
+ "Two-Arm Kettlebell Military Press": [
+  "triceps"
+ ],
+ "Two-Arm Kettlebell Row": [
+  "biceps",
+  "lats"
+ ],
+ "Underhand Cable Pulldowns": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Upper Back-Leg Grab": [
+  "lower back",
+  "middle back"
+ ],
+ "Upper Back Stretch": [
+  "middle back"
+ ],
+ "Upright Barbell Row": [
+  "traps"
+ ],
+ "Upright Cable Row": [
+  "shoulders"
+ ],
+ "Upright Row - With Bands": [
+  "shoulders"
+ ],
+ "Upward Stretch": [
+  "chest",
+  "lats"
+ ],
+ "V-Bar Pulldown": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "V-Bar Pullup": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Vertical Swing": [
+  "glutes",
+  "quadriceps",
+  "shoulders"
+ ],
+ "Walking, Treadmill": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Weighted Ball Hyperextension": [
+  "glutes",
+  "hamstrings",
+  "middle back"
+ ],
+ "Weighted Ball Side Bend": [],
+ "Weighted Bench Dip": [
+  "chest",
+  "shoulders"
+ ],
+ "Weighted Crunches": [],
+ "Weighted Jump Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Weighted Pull Ups": [
+  "biceps",
+  "middle back"
+ ],
+ "Weighted Sissy Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Weighted Sit-Ups - With Bands": [],
+ "Weighted Squat": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Wide-Grip Barbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Wide-Grip Decline Barbell Bench Press": [
+  "shoulders",
+  "triceps"
+ ],
+ "Wide-Grip Decline Barbell Pullover": [
+  "shoulders",
+  "triceps"
+ ],
+ "Wide-Grip Lat Pulldown": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Wide-Grip Pulldown Behind The Neck": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Wide-Grip Rear Pull-Up": [
+  "biceps",
+  "middle back",
+  "shoulders"
+ ],
+ "Wide-Grip Standing Barbell Curl": [],
+ "Wide Stance Barbell Squat": [
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Wide Stance Stiff Legs": [
+  "adductors",
+  "glutes",
+  "lower back"
+ ],
+ "Wind Sprints": [],
+ "Windmills": [
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "World's Greatest Stretch": [
+  "calves",
+  "glutes",
+  "quadriceps"
+ ],
+ "Wrist Circles": [],
+ "Wrist Roller": [
+  "shoulders"
+ ],
+ "Wrist Rotations with Straight Bar": [],
+ "Yoke Walk": [
+  "abdominals",
+  "abductors",
+  "adductors",
+  "calves",
+  "glutes",
+  "hamstrings",
+  "lower back"
+ ],
+ "Zercher Squats": [
+  "calves",
+  "glutes",
+  "hamstrings"
+ ],
+ "Zottman Curl": [
+  "forearms"
+ ],
+ "Zottman Preacher Curl": [
+  "forearms"
+ ]
+}

@@ -257,6 +257,13 @@ class FakeWorkoutRepository:
         self.workout_logs.append(created)
         return created
 
+    def remove_set(self, user_id: uuid.UUID, log_id: uuid.UUID) -> bool:
+        for row in self.workout_logs:
+            if row.id == log_id and row.user_id == user_id:
+                self.workout_logs.remove(row)
+                return True
+        return False
+
     def list_workout_logs(
         self,
         user_id: uuid.UUID,
@@ -464,6 +471,11 @@ def test_logging_same_exercise_twice_on_day_is_idempotent(
     assert extra.status_code == 200
     assert extra.json()["id"] != first.json()["id"]
     assert len(workout_repo.workout_logs) == 2
+    path = f"/api/v1/workout-logs/{extra.json()['id']}"
+    other = _create_user_profile(client, uuid.uuid4(), days_per_week=3)
+    assert client.delete(path, headers=other).status_code == 404
+    assert client.delete(path, headers=headers).status_code == 204
+    assert [str(row.id) for row in workout_repo.workout_logs] == [first.json()["id"]]
 
 
 def test_weights_and_progress_streak_across_rest_days(
@@ -596,3 +608,32 @@ def test_partial_exercise_does_not_trigger_progression() -> None:
     expected = {(exercise, day): 3}
     assert not build_last_logged_weights([row], expected)[0].hit_top_rep_range
     assert build_last_logged_weights([row] * 3, expected)[0].hit_top_rep_range
+
+
+def test_flex_preview_ownership_and_history(
+    api_env: tuple[TestClient, FakeProfileRepository, FakeWorkoutRepository],
+) -> None:
+    client, _, _ = api_env
+    owner = _create_user_profile(client, uuid.uuid4())
+    other = _create_user_profile(client, uuid.uuid4())
+    day = client.get("/api/v1/plans/current", headers=owner).json()["days"][0]
+    request = {"day_id": day["id"], "action": "short"}
+    assert client.post("/api/v1/plans/flex", headers=other, json=request).status_code == 404
+    preview = client.post("/api/v1/plans/flex", headers=owner, json=request)
+    assert preview.status_code == 200 and preview.json()["plan"] is None
+    assert client.get("/api/v1/exercises").status_code == 401
+    item = day["exercises"][0]["id"]
+    path = f"/api/v1/plan-exercises/{item}/target?before=2026-12-20&effort=steady"
+    assert client.get(path, headers=other).status_code == 404
+    assert client.get(path, headers=owner).json() is None
+    assert client.post("/api/v1/workout-logs", headers=owner, json={
+        "date":"2026-12-14","plan_exercise_id":item,"reps":8,"weight_kg":50,"set_no":1
+    }).status_code == 200
+    assert client.post(f"/api/v1/plan-exercises/{item}/swap",headers=owner).status_code == 409
+    for day_date in ("2026-12-14", "2026-12-17"):
+        for n in range(1, day["exercises"][0]["sets"]+1):
+            assert client.post("/api/v1/workout-logs", headers=owner, json={
+                "date":day_date,"plan_exercise_id":item,"reps":12,"weight_kg":50,"set_no":n
+            }).status_code == 200
+    assert client.get(path, headers=owner).json()["kg"] == 52.5
+    assert client.get(path.replace("steady","hard"), headers=owner).json()["kg"] == 45

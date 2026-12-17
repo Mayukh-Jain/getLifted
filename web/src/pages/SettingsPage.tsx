@@ -1,3 +1,4 @@
+import {Preferences} from "../components/Preferences";
 import { AccountTools } from "../components/AccountTools";
 import { ProfileEditor } from "../components/ProfileEditor";
 import { useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,7 @@ export function SettingsPage() {
       queryClient.clear();
       if (typeof window !== "undefined") {
         window.localStorage.removeItem(CELEBRATED_STORAGE_KEY);
+        for(const key of Object.keys(localStorage))if(key.startsWith("getLifted:"+user?.id+":"))localStorage.removeItem(key);
       }
       await signOut();
       navigate("/setup", { replace: true });
@@ -70,6 +72,7 @@ export function SettingsPage() {
       </Card>
 
       <ProfileEditor />
+      <Preferences/>
       <AccountTools />
       <Card variant="coral" className="p-5">
         <h2 className="font-display text-xl font-extrabold text-ink">
