@@ -31,9 +31,10 @@ def test_invalid_estimate_and_timeout() -> None:
                            json={"candidates": [{"content": {"parts": [{"text": "[0]"}]}}]}),
             httpx.TimeoutException("timeout"),
         ]
-        for _ in range(2):
-            with pytest.raises(AppError, match="Gemini search failed"):
+        for status in (502, 504):
+            with pytest.raises(AppError) as error:
                 suggest_foods("chana", Settings(gemini_api_key="test"), InMemoryDailyRateLimiter(), uuid4())
+            assert error.value.status_code == status
 
 
 def test_no_key() -> None:
@@ -47,3 +48,30 @@ def test_unavailable_food_model() -> None:
             suggest_foods("milk", Settings(gemini_api_key="test"), InMemoryDailyRateLimiter(), uuid4())
     assert error.value.status_code == 503
     assert error.value.code == "food_model_unavailable"
+
+
+def test_busy_model_retries_then_uses_backup_once_per_search() -> None:
+    settings = Settings(gemini_api_key="test", gemini_food_model="primary",
+                        gemini_food_fallback_model="backup")
+    ok = httpx.Response(200, request=httpx.Request("POST", "https://example.org"),
+                        json={"candidates": [{"content": {"parts": [{"text": "[]"}]}}]})
+    with patch("app.services.food_match.httpx.post") as post, patch("app.services.food_match.time.sleep") as sleep:
+        post.side_effect = [httpx.Response(503), httpx.Response(503), ok]
+        assert suggest_foods("milk", settings, InMemoryDailyRateLimiter(1), uuid4()) == []
+        assert [call.args[0].split("/")[-1] for call in post.call_args_list] == [
+            "primary:generateContent", "primary:generateContent", "backup:generateContent",
+        ]
+        assert sleep.call_count == 2
+
+
+@pytest.mark.parametrize("retry_after, attempts", [(None, 3), ("60", 1)])
+def test_outage_returns_temporary_error(retry_after: str | None, attempts: int) -> None:
+    headers = {"Retry-After": retry_after} if retry_after else {}
+    with patch("app.services.food_match.httpx.post") as post, patch("app.services.food_match.time.sleep"):
+        post.return_value = httpx.Response(503, headers=headers)
+        with pytest.raises(AppError) as error:
+            suggest_foods("milk", Settings(gemini_api_key="test", gemini_food_model="primary",
+                          gemini_food_fallback_model="backup"), InMemoryDailyRateLimiter(), uuid4())
+        assert post.call_count == attempts
+        assert error.value.status_code == 503
+        assert error.value.code == "food_search_busy"
