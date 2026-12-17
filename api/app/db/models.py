@@ -388,7 +388,7 @@ class MealLog(Base):
         nullable=False,
         server_default=text("''"),
     )
-    items: Mapped[list[dict[str, str | int | float]]] = mapped_column(
+    items: Mapped[list[dict[str, object]]] = mapped_column(
         JSONB,
         nullable=False,
         server_default=text("'[]'::jsonb"),

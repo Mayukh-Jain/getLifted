@@ -47,6 +47,7 @@ def test_foods_csv_meets_count_disclaimer_and_required_items() -> None:
     assert len(names_lower) == len(set(names_lower))
 
     required_keywords = [
+        "gulab jamun",
         "roti",
         "dal",
         "rajma",

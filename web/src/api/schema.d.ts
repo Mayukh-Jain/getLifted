@@ -331,10 +331,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Search foods catalog
-         * @description Search the foods table by dish name.
-         */
+        /** Search foods catalog */
         get: operations["search_foods_route_api_v1_foods_get"];
         put?: never;
         post?: never;
@@ -379,7 +376,7 @@ export interface paths {
         put?: never;
         /**
          * Save a confirmed meal log
-         * @description Compute nutrition from the foods table and persist a confirmed meal log.
+         * @description Save confirmed catalog items and reviewed nutrition estimates.
          */
         post: operations["create_meal_api_v1_meals_post"];
         delete?: never;
@@ -398,7 +395,7 @@ export interface paths {
         get?: never;
         /**
          * Update a confirmed meal
-         * @description Compute nutrition from the foods table and persist a confirmed meal log.
+         * @description Save confirmed catalog items and reviewed nutrition estimates.
          */
         put: operations["update_meal_api_v1_meals__meal_id__put"];
         post?: never;
@@ -486,6 +483,26 @@ export interface paths {
         get: operations["export_account_api_v1_account_export_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estimate Foods
+         * @description Estimate a food and serving directly from text before user review.
+         */
+        post: operations["estimate_foods_api_v1_foods_estimate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -764,17 +781,15 @@ export interface components {
          * @description Confirmed food item and serving count to save in a meal log.
          */
         MealItemInput: {
-            /**
-             * Food Id
-             * Format: uuid
-             */
-            food_id: string;
+            /** Food Id */
+            food_id?: string | null;
+            estimate?: components["schemas"]["FoodEstimate"] | null;
             /** Servings */
             servings: number;
         };
         /**
          * MealLogCreateRequest
-         * @description Payload to save a confirmed meal log computed strictly from the foods table.
+         * @description Payload to save a confirmed meal log with catalog items or reviewed estimates.
          */
         MealLogCreateRequest: {
             /**
@@ -849,7 +864,8 @@ export interface components {
          */
         MealLogSavedItem: {
             /** Food Id */
-            food_id: string;
+            food_id: string | null;
+            estimate?: components["schemas"]["FoodEstimate"] | null;
             /** Name */
             name: string;
             /** Serving */
@@ -1375,6 +1391,29 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** FoodQuery */
+        FoodQuery: {
+            /** Query */
+            query: string;
+        };
+        /**
+         * FoodEstimate
+         * @description Estimated values for one specified serving, kept private to the meal.
+         */
+        FoodEstimate: {
+            /** Name */
+            name: string;
+            /** Serving */
+            serving: string;
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
         };
     };
     responses: never;
@@ -2175,7 +2214,6 @@ export interface operations {
     search_foods_route_api_v1_foods_get: {
         parameters: {
             query?: {
-                similar?: boolean;
                 q?: string;
             };
             header?: never;
@@ -2625,6 +2663,48 @@ export interface operations {
                             [key: string]: unknown;
                         }[];
                     };
+                };
+            };
+        };
+    };
+    estimate_foods_api_v1_foods_estimate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodQuery"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodEstimate"][];
+                };
+            };
+            /** @description Missing or invalid bearer token. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

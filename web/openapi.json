@@ -1145,7 +1145,6 @@
           "meals"
         ],
         "summary": "Search foods catalog",
-        "description": "Search the foods table by dish name.",
         "operationId": "search_foods_route_api_v1_foods_get",
         "security": [
           {
@@ -1153,16 +1152,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "similar",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "title": "Similar"
-            }
-          },
           {
             "name": "q",
             "in": "query",
@@ -1377,7 +1366,7 @@
           "meals"
         ],
         "summary": "Save a confirmed meal log",
-        "description": "Compute nutrition from the foods table and persist a confirmed meal log.",
+        "description": "Save confirmed catalog items and reviewed nutrition estimates.",
         "operationId": "create_meal_api_v1_meals_post",
         "security": [
           {
@@ -1454,7 +1443,7 @@
           "meals"
         ],
         "summary": "Update a confirmed meal",
-        "description": "Compute nutrition from the foods table and persist a confirmed meal log.",
+        "description": "Save confirmed catalog items and reviewed nutrition estimates.",
         "operationId": "update_meal_api_v1_meals__meal_id__put",
         "security": [
           {
@@ -1770,6 +1759,67 @@
                   },
                   "type": "object",
                   "title": "Response Export Account Api V1 Account Export Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/foods/estimate": {
+      "post": {
+        "tags": [
+          "meals"
+        ],
+        "summary": "Estimate Foods",
+        "description": "Estimate a food and serving directly from text before user review.",
+        "operationId": "estimate_foods_api_v1_foods_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoodQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FoodEstimate"
+                  },
+                  "type": "array",
+                  "title": "Response Estimate Foods Api V1 Foods Estimate Post"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2331,9 +2381,26 @@
       "MealItemInput": {
         "properties": {
           "food_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Food Id"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "servings": {
             "type": "number",
@@ -2344,7 +2411,6 @@
         },
         "type": "object",
         "required": [
-          "food_id",
           "servings"
         ],
         "title": "MealItemInput",
@@ -2397,7 +2463,7 @@
           "items"
         ],
         "title": "MealLogCreateRequest",
-        "description": "Payload to save a confirmed meal log computed strictly from the foods table."
+        "description": "Payload to save a confirmed meal log with catalog items or reviewed estimates."
       },
       "MealLogResponse": {
         "properties": {
@@ -2499,8 +2565,25 @@
       "MealLogSavedItem": {
         "properties": {
           "food_id": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Food Id"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FoodEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "name": {
             "type": "string",
@@ -3570,6 +3653,73 @@
         ],
         "title": "WorkoutLogResponse",
         "description": "Serialized workout log record."
+      },
+      "FoodQuery": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Query"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "FoodQuery"
+      },
+      "FoodEstimate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "serving": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Serving"
+          },
+          "kcal": {
+            "type": "integer",
+            "maximum": 20000.0,
+            "minimum": 0.0,
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Protein G"
+          },
+          "carbs_g": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Carbs G"
+          },
+          "fat_g": {
+            "type": "number",
+            "maximum": 2000.0,
+            "minimum": 0.0,
+            "title": "Fat G"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "serving",
+          "kcal",
+          "protein_g",
+          "carbs_g",
+          "fat_g"
+        ],
+        "title": "FoodEstimate",
+        "description": "Estimated values for one specified serving, kept private to the meal."
       }
     },
     "securitySchemes": {

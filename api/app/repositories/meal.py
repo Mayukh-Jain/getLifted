@@ -168,7 +168,7 @@ class SqlAlchemyMealRepository:
         confirmed: bool,
         replace_id: uuid.UUID | None = None,
     ) -> MealLogResponse | None:
-        serialized_items: list[dict[str, str | int | float]] = [
+        serialized_items: list[dict[str, object]] = [
             item.model_dump() for item in items
         ]
         if replace_id is None:

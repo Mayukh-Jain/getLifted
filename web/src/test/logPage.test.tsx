@@ -76,26 +76,22 @@ const PROFILE_BUNDLE = {
   },
 };
 
-const CATALOG_FOODS = [
+const ESTIMATES = [
   {
-    food_id: "10000000-0000-0000-0000-000000000001",
     name: "Roti (Whole Wheat)",
     serving: "1 medium (35 g)",
     kcal: 105,
     protein_g: 3.4,
     carbs_g: 20.5,
     fat_g: 1.2,
-    diet_tags: ["veg", "any"],
   },
   {
-    food_id: "10000000-0000-0000-0000-000000000002",
     name: "Dal (Cooked Toor/Yellow Dal)",
     serving: "1 katori (150 g)",
     kcal: 155,
     protein_g: 8.5,
     carbs_g: 24.0,
     fat_g: 2.5,
-    diet_tags: ["veg", "any"],
   },
 ];
 
@@ -138,8 +134,8 @@ describe("/log page", () => {
         if (url.endsWith("/api/v1/targets")) {
           return new Response(JSON.stringify(PROFILE_BUNDLE.targets), { status: 200 });
         }
-        if (url.includes("/api/v1/foods")) {
-          return new Response(JSON.stringify(CATALOG_FOODS), { status: 200 });
+        if (url.endsWith("/api/v1/foods/estimate")) {
+          return new Response(JSON.stringify(ESTIMATES), { status: 200 });
         }
         if (url.endsWith("/api/v1/meals/analyze") && init?.method === "POST") {
           return new Response(
@@ -275,6 +271,9 @@ describe("/log page", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", {name:"Daily nutrition"})).toBeTruthy();
     });
+    expect(vi.mocked(fetch).mock.calls.find(([url, init]) =>
+      String(url).endsWith("/api/v1/meals") && init?.method === "POST")?.[1]?.body)
+      .toContain(JSON.stringify(ESTIMATES[1]));
     expect(savedMeals).toHaveLength(1);
     expect(savedMeals[0]?.slot).toBe("dinner");
     expect(confettiMock).toHaveBeenCalledTimes(1);
@@ -299,8 +298,8 @@ describe("/log page", () => {
         if (url.endsWith("/api/v1/targets")) {
           return new Response(JSON.stringify(PROFILE_BUNDLE.targets), { status: 200 });
         }
-        if (url.includes("/api/v1/foods")) {
-          return new Response(JSON.stringify(CATALOG_FOODS), { status: 200 });
+        if (url.endsWith("/api/v1/foods/estimate")) {
+          return new Response(JSON.stringify(ESTIMATES), { status: 200 });
         }
         if (url.endsWith("/api/v1/meals/analyze") && init?.method === "POST") {
           return new Response(
@@ -373,13 +372,13 @@ describe("/log page", () => {
     expect(await screen.findByText("Could not read your photo")).toBeTruthy();
 
     const searches = () => vi.mocked(fetch).mock.calls
-      .map(([url]) => String(url)).filter(url => url.includes("/api/v1/foods"));
+      .map(([url]) => String(url)).filter(url => url.endsWith("/api/v1/foods/estimate"));
     expect(searches()).toEqual([]);
     const input = screen.getByRole("searchbox");
     fireEvent.change(input, { target: { value: "ro" } });
     fireEvent.change(input, { target: { value: "roti" } });
     fireEvent.click(await screen.findByRole("button", { name: "Add Roti (Whole Wheat)" }, { timeout: 3000 }));
-    expect(searches()).toEqual([expect.stringContaining("/foods?q=roti&similar=true")]);
+    expect(searches()).toEqual([expect.stringContaining("/foods/estimate")]);
     fireEvent.click(screen.getByRole("button", { name: "Save meal" }));
 
     await waitFor(() => {

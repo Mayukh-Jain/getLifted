@@ -23,6 +23,7 @@ export type MealSlot = components["schemas"]["MealSlot"];
 export type DietType = components["schemas"]["DietType"];
 export type RecommendedFoodItem = components["schemas"]["RecommendedFoodItem"];
 export type RecommendedMealSlotResponse = components["schemas"]["RecommendedMealSlotResponse"];
+export type FoodEstimate = components["schemas"]["FoodEstimate"];
 export type FoodAlternativeResponse = components["schemas"]["FoodAlternativeResponse"];
 export type MealLogCreateRequest = components["schemas"]["MealLogCreateRequest"];
 export type MealLogResponse = components["schemas"]["MealLogResponse"];
@@ -85,7 +86,8 @@ export interface LiftedApiClient {
   addWeight: (body: WeightCreateRequest) => Promise<WeightEntryResponse>;
   analyzeMeal: (image: File, description?: string, storePhoto?: boolean) => Promise<MealAnalyzeResponse>;
   getMealPhotoUrl: (path: string) => Promise<SignedPhotoUrlResponse>;
-  searchFoods: (query?: string, similar?: boolean) => Promise<FoodAlternativeResponse[]>;
+  estimateFoods: (query: string) => Promise<FoodEstimate[]>;
+  searchFoods: (query?: string) => Promise<FoodAlternativeResponse[]>;
   listMeals: (date?: string) => Promise<MealLogResponse[]>;
   createMeal: (body: MealLogCreateRequest, replaceId?: string) => Promise<MealLogResponse>;
   deletePhoto: (path: string) => Promise<void>;
@@ -198,9 +200,12 @@ export function createApiClient(
       request<SignedPhotoUrlResponse>(
         `/api/v1/meals/photo-url?path=${encodeURIComponent(path)}`
       ),
-    searchFoods: (query = "", similar = false) => {
+    estimateFoods: (query) => request<FoodEstimate[]>("/api/v1/foods/estimate", {
+      method: "POST", body: JSON.stringify({ query }),
+    }),
+    searchFoods: (query = "") => {
       const qs = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "";
-      return request<FoodAlternativeResponse[]>(`/api/v1/foods${qs}${similar && qs ? "&similar=true" : ""}`);
+      return request<FoodAlternativeResponse[]>(`/api/v1/foods${qs}`);
     },
     listMeals: (date) => {
       const query = date ? `?date=${encodeURIComponent(date)}` : "";

@@ -244,3 +244,30 @@ def test_create_list_and_delete_meals_compute_from_foods_and_isolate_users(
     del_res = client.delete(f"/api/v1/meals/{created['id']}", headers=headers_a)
     assert del_res.status_code == 204
     assert client.get(f"/api/v1/meals?date={today_iso}", headers=headers_a).json() == []
+
+
+def test_save_estimate_without_catalog(
+    meal_env: tuple[TestClient, FakeMealCrudRepository, uuid.UUID],
+) -> None:
+    client, _, user = meal_env
+    headers = {"Authorization": f"Bearer {_make_token(user)}"}
+    estimate = dict(name="Gulab jamun cheesecake", serving="1 slice", kcal=350,
+                    protein_g=6, carbs_g=41, fat_g=18)
+    item = {"estimate": estimate, "servings": 1.5}
+    payload = {"slot": "lunch", "items": [item]}
+    url = "/api/v1/meals"
+    assert client.post(url, headers=headers, json=payload).status_code == 422
+    saved = client.post(url, headers=headers, json={**payload, "confirmed": True})
+    assert saved.is_success, saved.text
+    assert saved.json()["kcal"] == 525
+    assert saved.json()["protein_g"] == 9
+    logged = client.get(url, headers=headers, params={"date": saved.json()["date"]}).json()
+    assert logged[0]["items"][0]["estimate"] == estimate
+    assert logged[0]["items"][0]["food_id"] is None
+    for bad in [
+        {**item, "food_id": str(uuid.uuid4())},
+        {**item, "estimate": {**estimate, "fat_g": -1}},
+        {"servings": 1},
+    ]:
+        response = client.post(url, headers=headers, json={**payload, "confirmed": True, "items": [bad]})
+        assert response.status_code == 422

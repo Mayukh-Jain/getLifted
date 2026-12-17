@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 import uuid
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.db.models import DietType
 
@@ -118,15 +118,39 @@ class FoodAlternativeResponse(BaseModel):
     diet_tags: list[str]
 
 
+class FoodQuery(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    query: str = Field(min_length=1, max_length=100)
+
+
+class FoodEstimate(BaseModel):
+    """Estimated values for one specified serving, kept private to the meal."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+    name: str = Field(min_length=1, max_length=120)
+    serving: str = Field(min_length=1, max_length=100)
+    kcal: int = Field(ge=0, le=20000, strict=True)
+    protein_g: float = Field(ge=0, le=2000, strict=True)
+    carbs_g: float = Field(ge=0, le=2000, strict=True)
+    fat_g: float = Field(ge=0, le=2000, strict=True)
+
+
 class MealItemInput(BaseModel):
     """Confirmed food item and serving count to save in a meal log."""
 
-    food_id: uuid.UUID
+    food_id: uuid.UUID | None = None
+    estimate: FoodEstimate | None = None
     servings: float = Field(..., gt=0, le=20)
+
+    @model_validator(mode="after")
+    def one_source(self) -> "MealItemInput":
+        if (self.food_id is None) == (self.estimate is None):
+            raise ValueError("Provide exactly one food ID or estimate.")
+        return self
 
 
 class MealLogCreateRequest(BaseModel):
-    """Payload to save a confirmed meal log computed strictly from the foods table."""
+    """Payload to save a confirmed meal log with catalog items or reviewed estimates."""
 
     date: dt_date = Field(default_factory=_today_utc)
     slot: MealSlot
@@ -139,7 +163,8 @@ class MealLogCreateRequest(BaseModel):
 class MealLogSavedItem(BaseModel):
     """Persisted food item snapshot stored in meal_logs.items."""
 
-    food_id: str
+    food_id: str | None
+    estimate: FoodEstimate | None = None
     name: str
     serving: str
     servings: float

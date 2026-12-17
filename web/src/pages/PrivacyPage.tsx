@@ -55,7 +55,7 @@ export function PrivacyPage() {
         </h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
           Add food sends your search to Google Gemini when you pause typing.
-          Gemini suggests matches from our food list. The nutrition values come from that list.
+          Gemini estimates the serving, calories and nutrients directly. These values can vary by recipe. Review them before saving.
         </p>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-ink/85">
           We use Vercel Web Analytics to count visitors and page views. We remove query

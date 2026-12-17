@@ -17,6 +17,8 @@ from app.repositories.meal import MealRepository, SqlAlchemyMealRepository
 from app.routes.profile import get_db_session
 from app.schemas.meal import (
     FoodAlternativeResponse,
+    FoodEstimate,
+    FoodQuery,
     MealAnalyzeResponse,
     MealLogCreateRequest,
     MealLogResponse,
@@ -177,6 +179,17 @@ def read_meal_alternatives(
     )
 
 
+@router.post("/foods/estimate", responses=_AUTH_RESPONSES)
+def estimate_foods(
+    payload: FoodQuery,
+    user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
+    settings: Annotated[Settings, Depends(get_settings)],
+    limiter: Annotated[DailyRateLimiter, Depends(get_rate_limiter)],
+) -> list[FoodEstimate]:
+    """Estimate a food and serving directly from text before user review."""
+    return suggest_foods(payload.query, settings, limiter, user_id)
+
+
 @router.get(
     "/foods",
     response_model=list[FoodAlternativeResponse],
@@ -187,14 +200,8 @@ def read_meal_alternatives(
 def search_foods_route(
     _user_id: Annotated[uuid.UUID, Depends(get_current_user_id)],
     meal_repo: Annotated[MealRepository, Depends(get_meal_repo)],
-    settings: Annotated[Settings, Depends(get_settings)],
-    limiter: Annotated[DailyRateLimiter, Depends(get_rate_limiter)],
-    similar: bool = False,
     q: Annotated[str, Query(max_length=100)] = "",
 ) -> list[FoodAlternativeResponse]:
-    """Search the foods table by dish name."""
-    if similar and q.strip():
-        return suggest_foods(meal_repo, q.strip(), settings, limiter, _user_id)
     return search_food_catalog(meal_repo, query=q)
 
 
@@ -273,7 +280,7 @@ def create_meal(
     storage_client: Annotated[StorageClient, Depends(get_storage_client)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> MealLogResponse:
-    """Compute nutrition from the foods table and persist a confirmed meal log."""
+    """Save confirmed catalog items and reviewed nutrition estimates."""
     return create_user_meal(
         meal_repo,
         user_id,
@@ -294,7 +301,7 @@ def update_meal(
     storage_client: Annotated[StorageClient, Depends(get_storage_client)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> MealLogResponse:
-    """Compute nutrition from the foods table and persist a confirmed meal log."""
+    """Save confirmed catalog items and reviewed nutrition estimates."""
     return create_user_meal(
         meal_repo,
         user_id,

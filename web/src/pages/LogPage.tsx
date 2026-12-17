@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import type { MealLogResponse } from "../api/client";
 import { useMeals } from "../hooks/useMeals";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import type { FoodAlternativeResponse, MealSlot } from "../api/client";
+import type { FoodEstimate, MealSlot } from "../api/client";
 import { useAnalyzeMeal, useCreateMeal, useFoodSearch } from "../hooks";
 import { compressImageUnderLimit } from "../lib/imageCompression";
 import { Button, Card, Chip, Stepper, Toast, triggerConfetti } from "../ui";
@@ -13,6 +13,7 @@ interface DraftMealItem {
   localId: string;
   matched: boolean;
   foodId: string | null;
+  estimate?: FoodEstimate | null;
   name: string;
   serving: string | null;
   servings: number;
@@ -54,7 +55,7 @@ function LoadMeal({date,id,editing}: {date:string; id:string; editing:boolean}) 
 
 function draftItems(meal?: MealLogResponse): DraftMealItem[] {
   return (meal?.items ?? []).map((item,index) => ({
-    localId: String(index), matched:true, foodId:item.food_id, name:item.name,
+    localId: String(index), matched:true, foodId:item.food_id, estimate:item.estimate, name:item.name,
     serving:item.serving, servings:item.servings, baseKcal:item.kcal/item.servings,
     baseProteinG:item.protein_g/item.servings, baseCarbsG:item.carbs_g/item.servings,
     baseFatG:item.fat_g/item.servings,
@@ -164,11 +165,12 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
     }
   };
 
-  const handleAddOrReplaceFood = (food: FoodAlternativeResponse) => {
+  const handleAddOrReplaceFood = (food: FoodEstimate) => {
     const newItem: DraftMealItem = {
-      localId: `food-${food.food_id}-${Date.now()}`,
+      localId: `estimate-${food.name}-${Date.now()}`,
       matched: true,
-      foodId: food.food_id,
+      foodId: null,
+      estimate: food,
       name: food.name,
       serving: food.serving,
       servings: 1,
@@ -206,7 +208,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
   };
 
   const matchedItems = useMemo(
-    () => items.filter((item) => item.matched && item.foodId !== null),
+    () => items.filter((item) => item.matched && (item.foodId !== null || item.estimate)),
     [items]
   );
 
@@ -240,11 +242,12 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           date: today,
           slot,
           items: matchedItems.map((item) => ({
-            food_id: item.foodId as string,
+            food_id: item.foodId,
+            estimate: item.estimate,
             servings: item.servings,
           })),
           description:
-            description.trim() || matchedItems.map((item) => item.name).join(" + "),
+            description.trim() || matchedItems.map((item) => item.name).join(" + ").slice(0, 300),
           photo_path: photoPath,
           confirmed: true,
         },
@@ -254,7 +257,8 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
           carbs_g: totals.carbs_g,
           fat_g: totals.fat_g,
           items: matchedItems.map((item) => ({
-            food_id: item.foodId as string,
+            food_id: item.foodId,
+            estimate: item.estimate,
             name: item.name,
             serving: item.serving ?? "1 serving",
             servings: item.servings,
@@ -390,6 +394,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
                       <h3 className="font-display text-base font-extrabold text-ink">
                         {item.name}
                       </h3>
+                      {item.estimate && <span className="text-xs font-bold">Gemini estimate</span>}
                       {!item.matched ? (
                         <span className="rounded-full bg-coral px-2 py-0.5 text-[11px] font-extrabold text-ink">
                           Unmatched
@@ -403,7 +408,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
                       </p>
                     ) : (
                       <p className="mt-0.5 text-xs font-semibold text-ink/80">
-                        Not in our food list yet — pick a match or remove it.
+                        Unrecognized photo item — pick a match or remove it.
                       </p>
                     )}
                   </div>
@@ -468,7 +473,7 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
         </div>
 
         <div className="mt-3 flex flex-col gap-2">
-          <p className="text-sm">Gemini receives your search as you type. Check each food and serving before adding.</p>
+          <p className="text-sm">Gemini estimates nutrition from your search as you type. Check the portion and values before saving.</p>
           {!searchQuery.trim() ? null : foodSearchQuery.isPending ? (
             <p className="text-xs font-bold text-ink/80" role="status">
               Searching foods…
@@ -481,18 +486,18 @@ function MealDraft({initial, editing}: {initial?: MealLogResponse; editing?:bool
             </p>
           ) : (foodSearchQuery.data ?? []).length === 0 ? (
             <p className="text-xs font-semibold text-ink/80">
-              No matching foods found. Try another word.
+              Gemini could not identify this food. Try adding the main ingredients or portion size.
             </p>
           ) : (
             (foodSearchQuery.data ?? []).map((food) => (
               <div
-                key={food.food_id}
+                key={`${food.name}-${food.serving}`}
                 className="flex items-center justify-between gap-2 rounded-2xl border border-ink/15 bg-canvas px-3 py-2"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-extrabold text-ink">{food.name}</p>
+                  <p className="break-words text-sm font-extrabold text-ink">{food.name}</p>
                   <p className="text-xs font-semibold text-ink/80">
-                    {food.serving} · {food.kcal} kcal · {food.protein_g} g P
+                    {food.serving} · {food.kcal} kcal · {food.protein_g} g protein, {food.carbs_g} g carbs, {food.fat_g} g fat
                   </p>
                 </div>
                 <Button

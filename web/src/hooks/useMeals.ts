@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ApiError,
-  type FoodAlternativeResponse,
+  type FoodEstimate,
   type MealAnalyzeResponse,
   type MealLogCreateRequest,
   type MealLogResponse,
@@ -135,12 +135,12 @@ export function useFoodSearch(query: string) {
     return () => window.clearTimeout(timer);
   }, [trimmed]);
 
-  return useQuery<FoodAlternativeResponse[], ApiError>({
+  return useQuery<FoodEstimate[], ApiError>({
     queryKey: ["foods-search", user?.id, trimmed, "gemini"],
     enabled: Boolean(accessToken && user?.id && trimmed && trimmed === settled),
-    queryFn: () => api.searchFoods(trimmed, true),
+    queryFn: () => api.estimateFoods(trimmed),
     retry: false,
-    staleTime: Infinity,
+    staleTime: (search) => search.state.data?.length ? Infinity : 0,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

@@ -266,7 +266,7 @@ def create_user_meal(
     signed_url_ttl_seconds: int = 60,
     replace_id: uuid.UUID | None = None,
 ) -> MealLogResponse:
-    """Compute nutrition strictly from the foods table and persist a meal log."""
+    """Scale catalog values and reviewed estimates and persist a meal log."""
     validated_photo_path: str | None = None
     if payload.photo_path:
         try:
@@ -278,8 +278,12 @@ def create_user_meal(
                 message="You cannot attach another user's photo path.",
             ) from exc
 
-    food_ids = [item.food_id for item in payload.items]
-    foods_map = repo.get_foods_by_ids(food_ids)
+    if any(item.estimate is not None for item in payload.items) and (
+        not payload.confirmed or "confirmed" not in payload.model_fields_set
+    ):
+        raise AppError(422, "confirmation_required", "Review and confirm your food estimates.")
+    food_ids = [item.food_id for item in payload.items if item.food_id is not None]
+    foods_map = repo.get_foods_by_ids(food_ids) if food_ids else {}
 
     missing = [str(fid) for fid in food_ids if fid not in foods_map]
     if missing:
@@ -296,7 +300,8 @@ def create_user_meal(
     total_fat = 0.0
 
     for item in payload.items:
-        food = foods_map[item.food_id]
+        food = foods_map[item.food_id] if item.food_id is not None else item.estimate
+        assert food is not None  # MealItemInput requires exactly one source.
         kcal = round(food.kcal * item.servings)
         protein = round(food.protein_g * item.servings, 1)
         carbs = round(food.carbs_g * item.servings, 1)
@@ -309,7 +314,8 @@ def create_user_meal(
 
         saved_items.append(
             MealLogSavedItem(
-                food_id=str(food.id),
+                food_id=str(item.food_id) if item.food_id is not None else None,
+                estimate=item.estimate,
                 name=food.name,
                 serving=food.serving,
                 servings=item.servings,
